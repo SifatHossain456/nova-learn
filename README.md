@@ -25,7 +25,13 @@ Selling returns the same ETH (linear curve has no spread).
 
 ```solidity
 // Key line — deploys a contract from within a contract
-LaunchToken token = new LaunchToken(name, symbol, msg.sender);
+LaunchToken token = new LaunchToken(
+    name,
+    symbol,
+    imageUri,
+    description,
+    msg.sender
+);
 ```
 
 Features: creation fee, creator tracking, paginated listing, owner withdraw.
@@ -64,7 +70,8 @@ Total:                      25/25 passing ✅
 
 ```bash
 npm install
-npx hardhat test              # all 25 tests
+npm test                       # runs all 25 tests
+npx hardhat test               # all 25 tests
 npx hardhat test test/Lesson1_BondingCurve.test.js   # lesson 1 only
 npx hardhat test test/Lesson2_TokenFactory.test.js   # lesson 2 only
 npx hardhat test test/Lesson3_AMM.test.js            # lesson 3 only
