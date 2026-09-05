@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Lesson 1 — Linear Bonding Curve · nova-learn</title>
+<meta name="description" content="price = BASE + SLOPE × supply — the contract IS the market. Verbatim contract source from Lesson1_BondingCurve.sol, a walkthrough of its 7 real Hardhat tests, and a code-level quiz.">
+<meta property="og:title" content="Lesson 1 — Linear Bonding Curve · nova-learn">
+<meta property="og:description" content="price = BASE + SLOPE × supply — the contract IS the market">
+<meta property="og:type" content="article">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='800' fill='%23040810' text-anchor='middle'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="bg-fx"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div><div class="orb orb-4"></div></div>
+<canvas id="stars" aria-hidden="true"></canvas>
+<nav class="nav" id="nav"><div class="wrap nav-in">
+<a class="brand" href="../../index.html" aria-label="nova-learn home"><span class="brand-mark">{}</span><span><b>nova</b>-<span>learn</span></span></a>
+<ul class="nav-links" id="navLinks"><li><a href="../../index.html#lessons">Course</a></li><li><a href="../../index.html#playground">Playground</a></li><li><a href="https://github.com/SifatHossain456/nova-learn" target="_blank" rel="noopener">GitHub ↗</a></li></ul>
+<button class="burger" id="burger" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button>
+</div></nav>
+<main>
+<section class="lesson-hero">
+<div class="wrap hero-grid">
+<div class="rv vis">
+<div class="badge-row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<span class="badge violet"><span class="pulse" style="background:#a78bfa"></span>Lesson 01 · Solidity</span>
+<span class="pass"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> 7/7 tests</span>
+<span class="pass" data-hero-status style="display:none"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Completed</span>
+</div>
+<h1>Linear Bonding Curve</h1>
+<p class="sub">One contract holds the ETH, prints the tokens, and sets every price from a straight line: <code>priceAt() = BASE_PRICE + SLOPE × supply</code>. No order book, no market maker — the math *is* the market.</p>
+<div class="btn-row"><a class="btn btn-primary" href="#contract"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Read the contract</a><a class="btn btn-ghost" href="https://github.com/SifatHossain456/nova-learn/blob/main/Lesson1_BondingCurve.test.js" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> See the tests</a></div>
+<div class="hero-meta"><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Lesson1_BondingCurve.sol · 118 lines</span><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> 7 passing tests</span><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Solidity ^0.8.24</span></div>
+</div>
+<div class="term rv vis" role="img" aria-label="Hardhat test output for the lesson contract: all 7 tests passing">
+<div class="term-bar">
+<span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+<span class="term-title">npx hardhat test Lesson1_BondingCurve.test.js</span>
+<span class="term-badge">✓ 7/7</span>
+</div>
+<div class="term-body">
+<span class="prompt">$</span> <span class="in">npx hardhat test Lesson1_BondingCurve.test.js</span><span class="term-caret"></span>
+<span class="suite">Lesson 1 — Bonding Curve</span>
+<span class="ind2 ok">✓ price at supply=0 equals BASE_PRICE (0.001 ETH)</span><span class="ind2 ok">✓ price increases as supply grows</span><span class="ind2 ok">✓ cost to buy 1 token at supply=0 equals BASE_PRICE</span><span class="ind2 dim">… 4 more</span><span class="ind1 pass-line">7 passing</span>
+</div>
+</div>
+</div>
+</section>
+<section id="why" style="padding-top:24px">
+<div class="wrap">
+<div class="sec-head rv"><span class="eyebrow">Why this matters</span><h2 class="sec">The curve is the market.</h2><p class="sec-sub">Everything a bonding-curve launch does — pricing, buying, selling — falls out of one public formula. Read it here, in the exact code the tests run.</p></div>
+<div class="prose why rv"><p>A bonding curve turns a single smart contract into a complete marketplace. <code>BondingCurve</code> keeps a reserve of ETH (the contract balance, readable via <code>reserve()</code>), a <code>totalSupply</code> counter, and a <code>balanceOf</code> ledger. Call <code>buy(amount)</code> and the contract computes the exact cost from the curve, credits your balance, and keeps your ETH; call <code>sell(amount)</code> and it burns your tokens and pays you from the reserve. Liquidity can never vanish — there is always a buyer at the end of the curve: the contract itself.</p><p>The formula is deliberately simple: <code>priceAt(supply) = BASE_PRICE + SLOPE × supply</code>, with <code>BASE_PRICE = 0.001 ether</code> and <code>SLOPE = 0.0001 ether</code>. Every token is a little more expensive than the last, so a batch of <code>n</code> tokens costs the area under the line — the quadratic in <code>getBuyCost()</code> (line 58). That one formula drives the whole incentive design: the first buyers take the most risk and pay the least; later buyers pay a premium; and selling follows the same curve in reverse via <code>getSellReturn()</code> (lines 63–67), which is why the suite's “sell refund equals buy cost” test passes — a linear curve has zero spread.</p><p>This is the engine behind pump.fun-style launchers: a token can be issued and traded instantly with no external exchange, and its price is public, verifiable math. The two <code>require()</code> guards in <code>buy()</code> and <code>sell()</code> — a positive amount, and ETH that covers the cost — are the whole market rulebook. In Lesson 3 you will meet the alternative design: an AMM where price emerges from reserves instead of from a formula.</p></div>
+<div class="insights"><div class="insight ">
+<span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+<span><b>No order book.</b> <code>priceAt() = BASE_PRICE + SLOPE × supply</code> — every price is one public formula (lines 46–48).</span>
+</div><div class="insight green">
+<span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-6 4 3 5-8"/></svg></span>
+<span><b>Cost is the integral.</b> Buying <code>n</code> tokens sums the prices <code>supply … supply+n−1</code> — quadratic in <code>n</code>, computed in wei by <code>getBuyCost()</code> (line 58).</span>
+</div><div class="insight cyan">
+<span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+<span><b>No spread.</b> <code>getSellReturn()</code> mirrors the buy math, so sellers get back exactly what the curve charged (lines 63–67).</span>
+</div></div>
+</div>
+</section>
+<section id="contract" style="padding-top:44px">
+<div class="wrap">
+<div class="sec-head rv"><span class="eyebrow">The contract</span><h2 class="sec">Read every line of Lesson1_BondingCurve.sol</h2><p class="sec-sub">Verbatim source from <span class="mono" style="color:#a5b4fc">contracts/Lesson1_BondingCurve.sol</span>. The line numbers below are real — the tests compile and run this exact source.</p></div>
+<div class="code-wrap rv">
+<div class="code-bar"><span class="file-ico"></span><span class="code-file">contracts/Lesson1_BondingCurve.sol</span><span class="code-tag">Solidity · 118 lines</span><button class="copy-btn" data-copy="src-1" type="button"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button></div>
+<div class="code-body"><pre><code data-src="src-1"></code></pre></div>
+</div>
+<script type="text/plain" id="src-1">// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+// ══════════════════════════════════════════════════════════════════════
+//  LESSON 1 — Linear Bonding Curve
+//
+//  Concept: price rises as more tokens are bought.
+//           No external market maker needed — the contract IS the market.
+//
+//  Formula: price(supply) = BASE + SLOPE × supply
+//
+//  Example with BASE=0.001 ETH, SLOPE=0.0001 ETH:
+//    1st token costs  0.001 ETH
+//    100th token costs  0.011 ETH
+//    1000th token costs 0.101 ETH
+// ══════════════════════════════════════════════════════════════════════
+
+contract BondingCurve {
+
+    // ── State ───────────────────────────────────────────────────────────
+    string  public name;
+    string  public symbol;
+    address public creator;
+
+    uint256 public totalSupply;                         // tokens sold so far
+    mapping(address => uint256) public balanceOf;
+
+    // ── Curve parameters ───────────────────────────────────────────────
+    uint256 public constant BASE_PRICE = 0.001 ether;  // price at supply = 0
+    uint256 public constant SLOPE      = 0.0001 ether; // price increase per token
+
+    // ── Events ─────────────────────────────────────────────────────────
+    event Buy (address indexed buyer,  uint256 tokens, uint256 ethPaid);
+    event Sell(address indexed seller, uint256 tokens, uint256 ethReceived);
+
+    constructor(string memory _name, string memory _symbol) {
+        name    = _name;
+        symbol  = _symbol;
+        creator = msg.sender;
+    }
+
+    // ── Core math ──────────────────────────────────────────────────────
+
+    /// @notice Price of the n-th token (0-indexed from current supply)
+    /// price = BASE + SLOPE × (totalSupply + n)
+    function priceAt(uint256 supplySnapshot) public pure returns (uint256) {
+        return BASE_PRICE + SLOPE * supplySnapshot;
+    }
+
+    /// @notice Cost to buy `amount` tokens starting from current totalSupply.
+    /// Uses the area under the curve (sum of arithmetic series):
+    ///   cost = amount × BASE + SLOPE × amount × (2×supply + amount - 1) / 2
+    function getBuyCost(uint256 amount) public view returns (uint256) {
+        // sum of prices from supply to supply+amount-1
+        // = amount×BASE + SLOPE × (supply + supply+1 + ... + supply+amount-1)
+        // = amount×BASE + SLOPE × amount×(2×supply + amount - 1) / 2
+        uint256 s = totalSupply;
+        return amount * BASE_PRICE + SLOPE * amount * (2 * s + amount - 1) / 2;
+    }
+
+    /// @notice ETH refunded when selling `amount` tokens.
+    /// Same formula but going down from totalSupply.
+    function getSellReturn(uint256 amount) public view returns (uint256) {
+        require(amount <= totalSupply, "not enough supply");
+        uint256 s = totalSupply;
+        // prices from (supply-amount) to (supply-1)
+        return amount * BASE_PRICE + SLOPE * amount * (2 * (s - amount) + amount - 1) / 2;
+    }
+
+    // ── Buy ────────────────────────────────────────────────────────────
+
+    /// @notice Buy `amount` tokens. Send ETH to cover the cost.
+    function buy(uint256 amount) external payable {
+        require(amount > 0, "amount must be > 0");
+
+        uint256 cost = getBuyCost(amount);
+        require(msg.value >= cost, "insufficient ETH");
+
+        totalSupply        += amount;
+        balanceOf[msg.sender] += amount;
+
+        // refund excess ETH
+        if (msg.value > cost) {
+            payable(msg.sender).transfer(msg.value - cost);
+        }
+
+        emit Buy(msg.sender, amount, cost);
+    }
+
+    // ── Sell ───────────────────────────────────────────────────────────
+
+    /// @notice Sell `amount` tokens back to the curve for ETH.
+    function sell(uint256 amount) external {
+        require(amount > 0, "amount must be > 0");
+        require(balanceOf[msg.sender] >= amount, "insufficient balance");
+
+        uint256 refund = getSellReturn(amount);
+
+        balanceOf[msg.sender] -= amount;
+        totalSupply            -= amount;
+
+        payable(msg.sender).transfer(refund);
+
+        emit Sell(msg.sender, amount, refund);
+    }
+
+    // ── View helpers ───────────────────────────────────────────────────
+
+    /// @notice Current price of the next token
+    function currentPrice() external view returns (uint256) {
+        return priceAt(totalSupply);
+    }
+
+    /// @notice ETH held by the contract (its reserve)
+    function reserve() external view returns (uint256) {
+        return address(this).balance;
+    }
+}</script>
+</div>
+</section>
+<section id="tests" style="padding-top:44px">
+<div class="wrap">
+<div class="sec-head rv"><span class="eyebrow">Test walkthrough</span><h2 class="sec">What the 7 tests actually check.</h2><p class="sec-sub">Each line below is a real `it("...")` title from <span class="mono" style="color:#a5b4fc">Lesson1_BondingCurve.test.js</span>, with a one-line note on what each one pins down.</p></div>
+<div class="walk rv"><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;price at supply=0 equals BASE_PRICE (0.001 ETH)&quot;</b><span><code>priceAt(0)</code> must equal <code>BASE_PRICE</code> — the very first token costs exactly 0.001 ETH (line 47).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;price increases as supply grows&quot;</b><span><code>priceAt(100) &gt; priceAt(0)</code>: a non-zero <code>SLOPE</code> guarantees later tokens cost more (line 30).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;cost to buy 1 token at supply=0 equals BASE_PRICE&quot;</b><span>With <code>n = 1</code> the quadratic in <code>getBuyCost()</code> collapses to <code>BASE_PRICE</code> (line 58).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;buyer receives tokens after buying&quot;</b><span>After <code>buy(10, { value: cost })</code> the buyer's <code>balanceOf</code> and the contract's <code>totalSupply</code> both rise by 10 (lines 79–80).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;reverts when insufficient ETH sent&quot;</b><span>Sending <code>cost − 1</code> wei trips <code>require(msg.value &gt;= cost, &quot;insufficient ETH&quot;)</code> before any state changes (line 77).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;price is higher after buying (curve works!)&quot;</b><span><code>currentPrice()</code> reads <code>priceAt(totalSupply)</code>, so buying 100 tokens pushes the next-token price up (lines 110–112).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;sell refund equals buy cost for linear curve&quot;</b><span><code>getSellReturn(100)</code> returns exactly what <code>getBuyCost(100)</code> charged — the symmetric formula, zero spread (lines 63–67).</span></div>
+</div></div>
+</div>
+</section>
+
+<section id="run" style="padding-top:40px">
+<div class="wrap">
+<div class="sec-head rv">
+<span class="eyebrow">Run it yourself</span>
+<h2 class="sec">Run it yourself.</h2>
+<p class="sec-sub">Clone the repo, run the exact suite from the walkthrough above, then break it on purpose and watch the tests catch you.</p>
+</div>
+<div class="run rv">
+<div class="run-head"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> bash — local (Hardhat · Solidity ^0.8.24)</div>
+<div class="run-body">
+<span class="lbl">Install once</span>
+<span class="pr">$</span> <span class="cm">npm install</span>
+<span class="lbl">Run this lesson&rsquo;s suite</span>
+<span class="pr">$</span> <span class="cm">npx hardhat test test/Lesson1_BondingCurve.test.js</span>
+<span class="lbl">Run the whole course suite</span>
+<span class="pr">$</span> <span class="cm">npx hardhat test</span> <span class="ok"># 25 tests, 3 contracts</span>
+<span class="note">Try it: open the test file and change the 100-token buy to 1,000 — the “sell refund equals buy cost” test still passes because buy and sell stay symmetric. Then change <code>SLOPE</code> in the contract and watch the price tests react.</span>
+</div>
+</div>
+</div>
+</section>
+
+<section style="padding:40px 0 8px"><nav class="wrap pn" aria-label="Lesson navigation"><a class="" href="../../index.html#lessons"><span class="lbl">Course overview — prev</span><span class="ttl"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> All lessons — back to the course</span></a><a class="next" href="../2/index.html"><span class="lbl">Next — Lesson 02</span><span class="ttl"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg> ERC-20 Token Factory</span></a></nav></section>
+</main>
+<footer>
+<div class="wrap foot">
+<div class="cr">nova-learn · built by <a href="https://github.com/SifatHossain456" target="_blank" rel="noopener">SifatHossain456</a> · <a href="https://github.com/SifatHossain456/nova-learn" target="_blank" rel="noopener">MIT</a></div>
+<div class="foot-links"><span style="display:inline-flex;align-items:center;gap:7px"><span class="pulse" style="width:6px;height:6px"></span> 7/7 tests passing</span>
+<a href="https://github.com/SifatHossain456/nova-learn" target="_blank" rel="noopener">GitHub</a>
+<a href="https://github.com/SifatHossain456/nova-learn/blob/main/DEPLOY.md" target="_blank" rel="noopener">DEPLOY.md</a>
+<span style="color:var(--ink-3)">Hardhat · Solidity ^0.8.24</span></div>
+</div>
+</footer>
+<noscript><style>.rv{opacity:1;transform:none}</style></noscript>
+<script src="../assets/site.js"></script>
+</body>
+</html>

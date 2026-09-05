@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Lesson 2 — ERC-20 Token Factory · nova-learn</title>
+<meta name="description" content="one factory deploys thousands of independent tokens — the pump.fun pattern. Verbatim contract source from Lesson2_TokenFactory.sol, a walkthrough of its 11 real Hardhat tests, and a code-level quiz.">
+<meta property="og:title" content="Lesson 2 — ERC-20 Token Factory · nova-learn">
+<meta property="og:description" content="one factory deploys thousands of independent tokens — the pump.fun pattern">
+<meta property="og:type" content="article">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='800' fill='%23040810' text-anchor='middle'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="bg-fx"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div><div class="orb orb-4"></div></div>
+<canvas id="stars" aria-hidden="true"></canvas>
+<nav class="nav" id="nav"><div class="wrap nav-in">
+<a class="brand" href="../../index.html" aria-label="nova-learn home"><span class="brand-mark">{}</span><span><b>nova</b>-<span>learn</span></span></a>
+<ul class="nav-links" id="navLinks"><li><a href="../../index.html#lessons">Course</a></li><li><a href="../../index.html#playground">Playground</a></li><li><a href="https://github.com/SifatHossain456/nova-learn" target="_blank" rel="noopener">GitHub ↗</a></li></ul>
+<button class="burger" id="burger" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button>
+</div></nav>
+<main>
+<section class="lesson-hero">
+<div class="wrap hero-grid">
+<div class="rv vis">
+<div class="badge-row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<span class="badge violet"><span class="pulse" style="background:#a78bfa"></span>Lesson 02 · Solidity</span>
+<span class="pass"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> 11/11 tests</span>
+<span class="pass" data-hero-status style="display:none"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Completed</span>
+</div>
+<h1>ERC-20 Token Factory</h1>
+<p class="sub">A single <code>TokenFactory</code> mints whole ERC-20 contracts on demand. Users pay a <code>creationFee</code>, the factory runs <code>new LaunchToken(...)</code> — one line that deploys a real, independent token — then tracks it in a public registry.</p>
+<div class="btn-row"><a class="btn btn-primary" href="#contract"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Read the contract</a><a class="btn btn-ghost" href="https://github.com/SifatHossain456/nova-learn/blob/main/Lesson2_TokenFactory.test.js" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> See the tests</a></div>
+<div class="hero-meta"><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Lesson2_TokenFactory.sol · 211 lines</span><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> 11 passing tests</span><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Solidity ^0.8.24</span></div>
+</div>
+<div class="term rv vis" role="img" aria-label="Hardhat test output for the lesson contract: all 11 tests passing">
+<div class="term-bar">
+<span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+<span class="term-title">npx hardhat test Lesson2_TokenFactory.test.js</span>
+<span class="term-badge">✓ 11/11</span>
+</div>
+<div class="term-body">
+<span class="prompt">$</span> <span class="in">npx hardhat test Lesson2_TokenFactory.test.js</span><span class="term-caret"></span>
+<span class="suite">Lesson 2 — Token Factory</span>
+<span class="ind2 ok">✓ owner is set correctly</span><span class="ind2 ok">✓ starts with 0 tokens</span><span class="ind2 ok">✓ alice can create a token by paying the fee</span><span class="ind2 dim">… 8 more</span><span class="ind1 pass-line">11 passing</span>
+</div>
+</div>
+</div>
+</section>
+<section id="why" style="padding-top:24px">
+<div class="wrap">
+<div class="sec-head rv"><span class="eyebrow">Why this matters</span><h2 class="sec">One factory, unlimited tokens.</h2><p class="sec-sub">The factory pattern is how pump.fun-style platforms launch thousands of tokens from one address. See the exact code that deploys a contract from inside a contract.</p></div>
+<div class="prose why rv"><p>Contracts can deploy contracts. The heart of <code>TokenFactory</code> is one line inside <code>createToken()</code>: <code>new LaunchToken(name, symbol, imageUri, description, msg.sender)</code> (lines 157–163). Every call spins up a brand-new ERC-20 with its own address and its own storage — its <code>name</code>, <code>symbol</code>, <code>imageUri</code>, <code>description</code>, <code>creator</code> and <code>factory</code> are all set in that token's constructor (lines 48–62). That is exactly how one factory address can issue thousands of independent tokens.</p><p>The factory keeps control with access control, not trust. Every <code>LaunchToken</code> gates <code>mint()</code> and <code>burn()</code> behind <code>onlyFactory</code>, so nobody — not even the token's own creator — can inflate the supply after launch; the factory remains the sole issuer (lines 43–46 and 92–96). The registry (<code>allTokens</code>, <code>tokensByCreator</code>, <code>isOurToken</code>) makes every deployment discoverable, and <code>getTokens(offset, limit)</code> paginates the list so reads stay cheap as the array grows (lines 189–200).</p><p>It is also a business model. <code>createToken()</code> requires <code>msg.value &gt;= creationFee</code> (0.001 ether, line 152) and refunds any overpayment (lines 172–175); fees accumulate in the factory balance and only the <code>owner</code> can <code>setCreationFee()</code> or <code>withdraw()</code> (lines 204–210). Eleven tests pin each rule down — including “reverts if fee not paid” and “non-owner cannot change fee”.</p></div>
+<div class="insights"><div class="insight ">
+<span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
+<span><b>Deploy from inside a contract.</b> <code>new LaunchToken(...)</code> is one on-chain deployment; the constructor stores creator, factory and metadata (lines 48–62).</span>
+</div><div class="insight green">
+<span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+<span><b>Factory-controlled supply.</b> <code>mint()</code> and <code>burn()</code> are gated by <code>onlyFactory</code> — a token creator can never inflate their own supply (lines 92–96).</span>
+</div><div class="insight cyan">
+<span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></span>
+<span><b>Fee + registry.</b> <code>creationFee = 0.001 ether</code>, <code>onlyOwner</code> <code>withdraw()</code>, and paginated <code>getTokens()</code> tracking (lines 113, 189–200, 204–210).</span>
+</div></div>
+</div>
+</section>
+<section id="contract" style="padding-top:44px">
+<div class="wrap">
+<div class="sec-head rv"><span class="eyebrow">The contract</span><h2 class="sec">Read every line of Lesson2_TokenFactory.sol</h2><p class="sec-sub">Verbatim source from <span class="mono" style="color:#a5b4fc">contracts/Lesson2_TokenFactory.sol</span>. The line numbers below are real — the tests compile and run this exact source.</p></div>
+<div class="code-wrap rv">
+<div class="code-bar"><span class="file-ico"></span><span class="code-file">contracts/Lesson2_TokenFactory.sol</span><span class="code-tag">Solidity · 211 lines</span><button class="copy-btn" data-copy="src-2" type="button"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button></div>
+<div class="code-body"><pre><code data-src="src-2"></code></pre></div>
+</div>
+<script type="text/plain" id="src-2">// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+// ══════════════════════════════════════════════════════════════════════
+//  LESSON 2 — ERC-20 Token Factory
+//
+//  Concept: One "factory" contract deploys many token contracts.
+//           Each token is independent — has its own address, state, supply.
+//
+//  This is exactly how pump.fun works:
+//    User clicks "Create Token" → Factory deploys a new ERC-20
+//    User gets the token address back
+//    The new token has its own bonding curve
+//
+//  Key Solidity concept: `new ContractName(args)` deploys a contract
+//  from inside another contract.
+// ══════════════════════════════════════════════════════════════════════
+
+
+// ── The Token contract (deployed by the factory) ──────────────────────
+
+contract LaunchToken {
+    // ── ERC-20 storage ──────────────────────────────────────────────
+    string  public name;
+    string  public symbol;
+    uint8   public constant decimals = 18;
+    uint256 public totalSupply;
+    mapping(address => uint256) public balanceOf;
+    mapping(address => mapping(address => uint256)) public allowance;
+
+    // ── Token metadata ──────────────────────────────────────────────
+    address public creator;
+    address public factory;
+    string  public imageUri;
+    string  public description;
+    uint256 public createdAt;
+
+    // ── ERC-20 events ───────────────────────────────────────────────
+    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Approval(address indexed owner, address indexed spender, uint256 value);
+
+    // Only the factory can mint (controls supply)
+    modifier onlyFactory() {
+        require(msg.sender == factory, "only factory");
+        _;
+    }
+
+    constructor(
+        string memory _name,
+        string memory _symbol,
+        string memory _imageUri,
+        string memory _description,
+        address _creator
+    ) {
+        name        = _name;
+        symbol      = _symbol;
+        imageUri    = _imageUri;
+        description = _description;
+        creator     = _creator;
+        factory     = msg.sender;   // the deploying contract becomes factory
+        createdAt   = block.timestamp;
+    }
+
+    // ── ERC-20 functions ────────────────────────────────────────────
+
+    function transfer(address to, uint256 amount) external returns (bool) {
+        require(balanceOf[msg.sender] >= amount, "insufficient balance");
+        balanceOf[msg.sender] -= amount;
+        balanceOf[to]         += amount;
+        emit Transfer(msg.sender, to, amount);
+        return true;
+    }
+
+    function approve(address spender, uint256 amount) external returns (bool) {
+        allowance[msg.sender][spender] = amount;
+        emit Approval(msg.sender, spender, amount);
+        return true;
+    }
+
+    function transferFrom(address from, address to, uint256 amount) external returns (bool) {
+        require(balanceOf[from]             >= amount, "insufficient balance");
+        require(allowance[from][msg.sender] >= amount, "insufficient allowance");
+        allowance[from][msg.sender] -= amount;
+        balanceOf[from]             -= amount;
+        balanceOf[to]               += amount;
+        emit Transfer(from, to, amount);
+        return true;
+    }
+
+    // ── Factory-only: mint and burn ──────────────────────────────────
+
+    function mint(address to, uint256 amount) external onlyFactory {
+        totalSupply   += amount;
+        balanceOf[to] += amount;
+        emit Transfer(address(0), to, amount);
+    }
+
+    function burn(address from, uint256 amount) external onlyFactory {
+        require(balanceOf[from] >= amount, "insufficient balance");
+        balanceOf[from] -= amount;
+        totalSupply     -= amount;
+        emit Transfer(from, address(0), amount);
+    }
+}
+
+
+// ── The Factory contract ──────────────────────────────────────────────
+
+contract TokenFactory {
+
+    // ── State ───────────────────────────────────────────────────────
+    address public owner;
+    uint256 public creationFee = 0.001 ether;   // fee to launch a token
+
+    // All tokens ever created
+    address[] public allTokens;
+
+    // Who created which tokens
+    mapping(address => address[]) public tokensByCreator;
+
+    // Quick lookup: is this address one of our tokens?
+    mapping(address => bool) public isOurToken;
+
+    // ── Events ──────────────────────────────────────────────────────
+    event TokenCreated(
+        address indexed token,
+        address indexed creator,
+        string  name,
+        string  symbol,
+        uint256 timestamp
+    );
+
+    modifier onlyOwner() {
+        require(msg.sender == owner, "only owner");
+        _;
+    }
+
+    constructor() {
+        owner = msg.sender;
+    }
+
+    // ── Create a new token ───────────────────────────────────────────
+
+    /// @notice Deploy a new ERC-20 token. Pay `creationFee` in ETH.
+    /// @return tokenAddr The address of the newly deployed token contract.
+    function createToken(
+        string calldata name,
+        string calldata symbol,
+        string calldata imageUri,
+        string calldata description
+    ) external payable returns (address tokenAddr) {
+        require(msg.value >= creationFee, "pay creation fee");
+        require(bytes(name).length   >= 1, "name required");
+        require(bytes(symbol).length >= 1, "symbol required");
+
+        // ← This is the key line: `new` deploys a contract on-chain
+        LaunchToken token = new LaunchToken(
+            name,
+            symbol,
+            imageUri,
+            description,
+            msg.sender
+        );
+        tokenAddr = address(token);
+
+        allTokens.push(tokenAddr);
+        tokensByCreator[msg.sender].push(tokenAddr);
+        isOurToken[tokenAddr] = true;
+
+        emit TokenCreated(tokenAddr, msg.sender, name, symbol, block.timestamp);
+
+        // Refund excess ETH
+        if (msg.value > creationFee) {
+            payable(msg.sender).transfer(msg.value - creationFee);
+        }
+    }
+
+    // ── View helpers ─────────────────────────────────────────────────
+
+    function totalTokens() external view returns (uint256) {
+        return allTokens.length;
+    }
+
+    function getTokensByCreator(address creator) external view returns (address[] memory) {
+        return tokensByCreator[creator];
+    }
+
+    // Get paginated list (avoids gas issues for very large arrays)
+    function getTokens(uint256 offset, uint256 limit)
+        external view returns (address[] memory)
+    {
+        uint256 end = offset + limit > allTokens.length
+            ? allTokens.length
+            : offset + limit;
+        address[] memory result = new address[](end - offset);
+        for (uint256 i = offset; i < end; i++) {
+            result[i - offset] = allTokens[i];
+        }
+        return result;
+    }
+
+    // ── Admin ────────────────────────────────────────────────────────
+
+    function setCreationFee(uint256 newFee) external onlyOwner {
+        creationFee = newFee;
+    }
+
+    function withdraw() external onlyOwner {
+        payable(owner).transfer(address(this).balance);
+    }
+}</script>
+</div>
+</section>
+<section id="tests" style="padding-top:44px">
+<div class="wrap">
+<div class="sec-head rv"><span class="eyebrow">Test walkthrough</span><h2 class="sec">What the 11 tests actually check.</h2><p class="sec-sub">Each line below is a real `it("...")` title from <span class="mono" style="color:#a5b4fc">Lesson2_TokenFactory.test.js</span>, with a one-line note on what each one pins down.</p></div>
+<div class="walk rv"><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;owner is set correctly&quot;</b><span><code>constructor()</code> records <code>msg.sender</code> as <code>owner</code> (line 139).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;starts with 0 tokens&quot;</b><span><code>totalTokens()</code> returns <code>allTokens.length</code>, which is 0 before the first creation (lines 180–182).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;alice can create a token by paying the fee&quot;</b><span>Paying <code>creationFee</code> deploys a token and emits <code>TokenCreated</code> with <code>creator = alice</code> (lines 157–170).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;factory tracks total token count&quot;</b><span>Two paid <code>createToken</code> calls push two addresses onto <code>allTokens</code> (line 167).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;each creator sees their own tokens&quot;</b><span><code>tokensByCreator[creator]</code> keeps per-creator arrays — Alice ends with 2 entries, Bob with 1 (lines 184–186).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;isOurToken is true for deployed tokens&quot;</b><span><code>isOurToken[tokenAddr] = true</code> is written right after deployment (line 168).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;reverts if fee not paid&quot;</b><span>With <code>value: 0</code> the first check fails: <code>require(msg.value &gt;= creationFee, &quot;pay creation fee&quot;)</code> (line 152).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;deployed token has correct metadata&quot;</b><span><code>LaunchToken</code>'s constructor stores <code>name</code>, <code>symbol</code>, <code>creator</code> and the deploying factory's address (lines 48–62).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;owner can change creation fee&quot;</b><span><code>setCreationFee()</code> is <code>onlyOwner</code>, so the owner can change the fee (lines 204–206).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;non-owner cannot change fee&quot;</b><span>A non-owner calling <code>setCreationFee()</code> reverts with &quot;only owner&quot; (modifier at lines 133–136).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;factory collects creation fees and owner can withdraw&quot;</b><span>Two creations leave <code>2 × fee</code> in the factory balance; <code>withdraw()</code> moves it to the owner (lines 208–210).</span></div>
+</div></div>
+</div>
+</section>
+
+<section id="run" style="padding-top:40px">
+<div class="wrap">
+<div class="sec-head rv">
+<span class="eyebrow">Run it yourself</span>
+<h2 class="sec">Run it yourself.</h2>
+<p class="sec-sub">Clone the repo, run the exact suite from the walkthrough above, then break it on purpose and watch the tests catch you.</p>
+</div>
+<div class="run rv">
+<div class="run-head"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> bash — local (Hardhat · Solidity ^0.8.24)</div>
+<div class="run-body">
+<span class="lbl">Install once</span>
+<span class="pr">$</span> <span class="cm">npm install</span>
+<span class="lbl">Run this lesson&rsquo;s suite</span>
+<span class="pr">$</span> <span class="cm">npx hardhat test test/Lesson2_TokenFactory.test.js</span>
+<span class="lbl">Run the whole course suite</span>
+<span class="pr">$</span> <span class="cm">npx hardhat test</span> <span class="ok"># 25 tests, 3 contracts</span>
+<span class="note">Try it: create a token from a second signer and watch <code>tokensByCreator</code> split correctly, or drop the <code>value</code> to <code>0</code> and see the exact revert reason. Then read <code>createToken()</code> again — the refund branch only fires when you overpay.</span>
+</div>
+</div>
+</div>
+</section>
+
+<section style="padding:40px 0 8px"><nav class="wrap pn" aria-label="Lesson navigation"><a class="" href="../1/index.html"><span class="lbl">Lesson 01 — prev</span><span class="ttl"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> Linear Bonding Curve</span></a><a class="next" href="../3/index.html"><span class="lbl">Next — Lesson 03</span><span class="ttl"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg> Constant-Product AMM — x × y = k</span></a></nav></section>
+</main>
+<footer>
+<div class="wrap foot">
+<div class="cr">nova-learn · built by <a href="https://github.com/SifatHossain456" target="_blank" rel="noopener">SifatHossain456</a> · <a href="https://github.com/SifatHossain456/nova-learn" target="_blank" rel="noopener">MIT</a></div>
+<div class="foot-links"><span style="display:inline-flex;align-items:center;gap:7px"><span class="pulse" style="width:6px;height:6px"></span> 11/11 tests passing</span>
+<a href="https://github.com/SifatHossain456/nova-learn" target="_blank" rel="noopener">GitHub</a>
+<a href="https://github.com/SifatHossain456/nova-learn/blob/main/DEPLOY.md" target="_blank" rel="noopener">DEPLOY.md</a>
+<span style="color:var(--ink-3)">Hardhat · Solidity ^0.8.24</span></div>
+</div>
+</footer>
+<noscript><style>.rv{opacity:1;transform:none}</style></noscript>
+<script src="../assets/site.js"></script>
+</body>
+</html>

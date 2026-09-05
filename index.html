@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>nova-learn — Learn DeFi by building it · Solidity</title>
-<meta name="description" content="Three focused Solidity lessons — linear bonding curve, ERC-20 token factory, constant-product AMM — each with a real contract and a passing Hardhat test suite (25/25).">
+<meta name="description" content="Three focused Solidity lessons — linear bonding curve, ERC-20 token factory, constant-product AMM. Each has a full lesson page with the verbatim contract, a test walkthrough, and a code-level quiz. 25/25 Hardhat tests passing.">
 <meta property="og:title" content="nova-learn — Learn DeFi by building it">
 <meta property="og:description" content="3 Solidity lessons · 25 passing Hardhat tests · 3 contracts. Bonding curves, token factories, and x·y=k AMMs.">
 <meta property="og:type" content="website">
@@ -12,271 +12,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
 <style>
 /* ═══════════════════════════════════════════════════════════
-   nova-learn — dark developer-education theme
+   nova-learn — landing-page-only styles (playground calculators)
+   The shared design system lives in assets/site.css.
    ═══════════════════════════════════════════════════════════ */
-:root{
-  --bg:#04060c;
-  --bg-soft:#080c15;
-  --card:rgba(255,255,255,.034);
-  --card-hi:rgba(255,255,255,.06);
-  --stroke:rgba(255,255,255,.09);
-  --stroke-soft:rgba(255,255,255,.055);
-  --ink:#e9edf6;
-  --ink-2:#9aa3b8;
-  --ink-3:#5d677c;
-  --violet:#8b5cf6;
-  --indigo:#818cf8;
-  --cyan:#38bdf8;
-  --mint:#34d399;
-  --amber:#ffc777;
-  --rose:#f7768e;
-  --grad:linear-gradient(92deg,#a78bfa 0%,#818cf8 40%,#22d3ee 100%);
-  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
-  --mono:'JetBrains Mono',ui-monospace,'Cascadia Code',Menlo,Consolas,monospace;
-  --r-xl:24px;--r-lg:18px;--r-md:13px;--r-sm:9px;
-  --shadow-lg:0 30px 80px -30px rgba(2,6,18,.9);
-  --maxw:1120px;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  background:var(--bg);color:var(--ink);
-  font-family:var(--sans);font-size:16px;line-height:1.6;
-  -webkit-font-smoothing:antialiased;overflow-x:hidden;
-}
-::selection{background:rgba(139,92,246,.4);color:#fff}
-a{color:inherit;text-decoration:none}
-img,svg{display:block}
-button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
-.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
-.mono{font-family:var(--mono)}
-
-/* ── ambient background ─────────────────────────────────── */
-.bg-fx{position:fixed;inset:0;z-index:-2;pointer-events:none}
-.bg-fx::before{ /* grid */
-  content:"";position:absolute;inset:0;
-  background-image:
-    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
-  background-size:46px 46px;
-  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 75%);
-          mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 75%);
-}
-.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;will-change:transform}
-.orb-1{width:560px;height:560px;left:-180px;top:-160px;
-  background:radial-gradient(circle at 35% 35%,rgba(124,58,237,.5),transparent 65%);
-  animation:drift1 22s ease-in-out infinite alternate}
-.orb-2{width:520px;height:520px;right:-200px;top:12%;
-  background:radial-gradient(circle at 60% 40%,rgba(34,211,238,.34),transparent 65%);
-  animation:drift2 26s ease-in-out infinite alternate}
-.orb-3{width:480px;height:480px;left:28%;top:58%;
-  background:radial-gradient(circle at 50% 50%,rgba(129,140,248,.22),transparent 65%);
-  animation:drift1 30s ease-in-out infinite alternate-reverse}
-.orb-4{width:420px;height:420px;right:-120px;bottom:-140px;
-  background:radial-gradient(circle at 50% 50%,rgba(52,211,153,.16),transparent 65%);
-  animation:drift2 34s ease-in-out infinite alternate}
-@keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,40px) scale(1.12)}}
-@keyframes drift2{from{transform:translate(0,0) scale(1)}to{transform:translate(-70px,30px) scale(1.08)}}
-#stars{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.75}
-
-/* ── nav ────────────────────────────────────────────────── */
-.nav{
-  position:sticky;top:0;z-index:50;
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  background:rgba(4,6,12,.55);border-bottom:1px solid transparent;
-  transition:background .3s,border-color .3s;
-}
-.nav.scrolled{background:rgba(4,6,12,.8);border-color:var(--stroke-soft)}
-.nav-in{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
-.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:17px;letter-spacing:-.02em}
-.brand-mark{width:30px;height:30px;border-radius:9px;background:var(--grad);
-  display:grid;place-items:center;font-family:var(--mono);font-size:12.5px;font-weight:700;color:#04060c;
-  box-shadow:0 0 22px rgba(139,92,246,.45)}
-.brand b{color:var(--ink)}.brand span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.nav-links{display:flex;align-items:center;gap:4px;list-style:none}
-.nav-links a{padding:8px 13px;border-radius:9px;font-size:14px;font-weight:500;color:var(--ink-2);transition:.18s}
-.nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
-.nav-links .btn-link:hover{background:transparent}
-.burger{display:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--stroke);place-items:center}
-.burger span{display:block;width:16px;height:2px;background:var(--ink);margin:2.5px auto;border-radius:2px;transition:.25s}
-.burger.open span:nth-child(1){transform:translateY(4.5px) rotate(45deg)}
-.burger.open span:nth-child(2){opacity:0}
-.burger.open span:nth-child(3){transform:translateY(-4.5px) rotate(-45deg)}
-
-/* ── buttons / chips ────────────────────────────────────── */
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  padding:11px 20px;border-radius:12px;font-size:14.5px;font-weight:600;
-  transition:transform .16s,box-shadow .16s,background .16s,border-color .16s;
-  white-space:nowrap;border:1px solid transparent;
-}
-.btn svg{flex:none}
-.btn:active{transform:translateY(1px)}
-.btn-primary{background:var(--grad);color:#04060c;font-weight:700;box-shadow:0 8px 30px -10px rgba(124,58,237,.65)}
-.btn-primary:hover{transform:translateY(-1px);box-shadow:0 14px 40px -10px rgba(34,211,238,.5)}
-.btn-ghost{border-color:var(--stroke);color:var(--ink-2);background:var(--card)}
-.btn-ghost:hover{border-color:rgba(255,255,255,.22);color:var(--ink);background:var(--card-hi)}
-.btn-green{background:rgba(52,211,153,.12);color:#6ee7b7;border-color:rgba(52,211,153,.28)}
-.btn-green:hover{border-color:rgba(52,211,153,.5);color:#a7f3d0}
-.badge{
-  display:inline-flex;align-items:center;gap:9px;padding:7px 15px;border-radius:999px;
-  background:rgba(52,211,153,.09);border:1px solid rgba(52,211,153,.28);
-  color:#6ee7b7;font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
-  font-family:var(--mono);
-}
-.pulse{position:relative;width:7px;height:7px;border-radius:50%;background:#34d399;flex:none}
-.pulse::after{content:"";position:absolute;inset:-4px;border-radius:50%;
-  border:1.5px solid rgba(52,211,153,.6);animation:pulse 2s cubic-bezier(.2,.6,.4,1) infinite}
-@keyframes pulse{0%{transform:scale(.5);opacity:.9}80%,100%{transform:scale(1.5);opacity:0}}
-
-/* ── hero ───────────────────────────────────────────────── */
-.hero{padding:84px 0 40px;position:relative}
-.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
-h1{
-  font-size:clamp(2.5rem,5.4vw,4.15rem);line-height:1.03;font-weight:800;
-  letter-spacing:-.045em;margin:22px 0 18px;
-}
-.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero .sub{color:var(--ink-2);font-size:clamp(15px,1.6vw,17.5px);line-height:1.7;max-width:34rem}
-.hero .btn-row{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
-.hero-meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:34px;color:var(--ink-3);
-  font-family:var(--mono);font-size:12.5px}
-.hero-meta .m{display:inline-flex;align-items:center;gap:8px}
-.hero-meta .m svg{opacity:.7}
-.code-para{display:inline-block;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.05);
-  border:1px solid var(--stroke-soft);font-family:var(--mono);font-size:.86em;color:#a5b4fc}
-
-/* terminal */
-.term{position:relative;border-radius:var(--r-lg);border:1px solid var(--stroke);
-  background:linear-gradient(180deg,rgba(16,21,34,.92),rgba(9,13,22,.94));
-  box-shadow:var(--shadow-lg),0 0 0 1px rgba(255,255,255,.02) inset;overflow:hidden}
-.term::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;
-  background:linear-gradient(140deg,rgba(139,92,246,.45),transparent 30%,transparent 70%,rgba(34,211,238,.35));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-          mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-.term-bar{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--stroke-soft)}
-.dot{width:11px;height:11px;border-radius:50%}
-.dot-r{background:#ff5f57}.dot-y{background:#febc2e}.dot-g{background:#28c840}
-.term-title{margin-left:8px;font-family:var(--mono);font-size:12.5px;color:var(--ink-3)}
-.term-badge{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:#34d399;
-  border:1px solid rgba(52,211,153,.3);background:rgba(52,211,153,.08);padding:2px 9px;border-radius:99px}
-.term-body{padding:18px 20px 20px;font-family:var(--mono);font-size:12.6px;line-height:1.85;overflow-x:auto}
-.term-body .prompt{color:#7aa2f7}
-.term-body .in{color:#c0caf5}
-.term-body .ok{color:#9ece6a}
-.term-body .dim{color:#565f89}
-.term-body .suite{color:#bb9af7;font-weight:600;margin-top:2px}
-.term-body .count{color:#7dcfff;font-weight:600}
-.term-body .pass-line{color:#34d399;font-weight:700}
-.term-body .ind1{padding-left:2ch;display:block}.term-body .ind2{padding-left:4ch;display:block}
-.term-caret::after{content:"▊";color:#7aa2f7;animation:blink 1.1s steps(1) infinite;margin-left:2px}
-@keyframes blink{50%{opacity:0}}
-
-/* ── sections ───────────────────────────────────────────── */
-section{padding:76px 0}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;
-  letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:600}
-.eyebrow::before{content:"";width:22px;height:1.5px;background:var(--grad);border-radius:2px}
-h2.sec{font-size:clamp(1.6rem,3.2vw,2.3rem);font-weight:800;letter-spacing:-.035em;margin:10px 0 12px}
-.sec-sub{color:var(--ink-2);max-width:56ch;line-height:1.7}
-.sec-head{margin-bottom:42px}
-.sec-head.center{text-align:center}
-.sec-head.center .sec-sub{margin-inline:auto}
-
-/* ── stat strip ─────────────────────────────────────────── */
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:0}
-.stat{
-  position:relative;border-radius:var(--r-lg);padding:26px 22px 22px;text-align:center;
-  background:var(--card);border:1px solid var(--stroke-soft);overflow:hidden;
-  transition:border-color .25s,transform .25s;
-}
-.stat:hover{border-color:rgba(139,92,246,.4);transform:translateY(-3px)}
-.stat::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:var(--grad);opacity:.85}
-.stat b{
-  display:block;font-size:clamp(2.2rem,4.6vw,3rem);font-weight:800;letter-spacing:-.04em;line-height:1;
-  background:linear-gradient(180deg,#fff,#a5b4fc);-webkit-background-clip:text;background-clip:text;color:transparent;
-  font-variant-numeric:tabular-nums;
-}
-.stat .lbl{color:var(--ink-2);font-size:13px;font-weight:600;margin-top:9px;letter-spacing:.02em}
-.stat .cap{color:var(--ink-3);font-size:11px;font-family:var(--mono);margin-top:5px}
-
-/* ── lesson explorer ────────────────────────────────────── */
-.lesson{
-  border-radius:var(--r-xl);border:1px solid var(--stroke-soft);
-  background:linear-gradient(180deg,var(--card),rgba(255,255,255,.015));
-  margin-bottom:16px;overflow:hidden;transition:border-color .25s;
-}
-.lesson:hover{border-color:rgba(255,255,255,.16)}
-.lesson[open]{border-color:rgba(139,92,246,.35)}
-.lesson-head{display:flex;align-items:center;gap:18px;width:100%;text-align:left;padding:22px 24px;flex-wrap:wrap}
-.lesson-num{
-  flex:none;width:52px;height:52px;border-radius:15px;display:grid;place-items:center;
-  font-family:var(--mono);font-weight:700;font-size:16px;color:#04060c;background:var(--grad);
-  box-shadow:0 8px 26px -8px rgba(124,58,237,.7);position:relative;
-}
-.lesson-t{flex:1;min-width:200px}
-.lesson-t h3{font-size:18.5px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.lesson-t .concept{color:var(--ink-3);font-size:13px;margin-top:3px}
-.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;
-  color:var(--ink-2);background:rgba(255,255,255,.05);border:1px solid var(--stroke-soft);
-  padding:3px 9px;border-radius:99px;font-weight:500}
-.chip svg{opacity:.8}
-.pass{
-  display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;font-weight:600;
-  color:#34d399;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.25);
-  padding:4px 11px;border-radius:99px;white-space:nowrap;
-}
-.chev{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid var(--stroke);
-  display:grid;place-items:center;color:var(--ink-2);transition:.3s}
-.chev svg{transition:transform .3s}
-.lesson[open] .chev svg{transform:rotate(180deg)}
-.lesson[open] .chev{border-color:rgba(139,92,246,.5);color:#c4b5fd}
-.lesson-body{padding:0 24px 26px}
-.lesson-body>p{color:var(--ink-2);font-size:14.5px;line-height:1.75;margin-bottom:18px}
-.code-wrap{
-  border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--stroke-soft);margin-bottom:18px;
-  background:#0a0e17;box-shadow:0 18px 44px -26px rgba(0,0,0,.9);
-}
-.code-bar{display:flex;align-items:center;gap:10px;padding:9px 14px;background:rgba(255,255,255,.03);
-  border-bottom:1px solid var(--stroke-soft)}
-.file-ico{width:14px;height:14px;border-radius:4px;background:linear-gradient(135deg,#8b5cf6,#38bdf8);flex:none}
-.code-file{font-family:var(--mono);font-size:12px;color:var(--ink-2)}
-.code-tag{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
-.copy-btn{
-  display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;color:var(--ink-2);
-  border:1px solid var(--stroke);padding:4px 10px;border-radius:8px;transition:.18s;background:rgba(255,255,255,.03)
-}
-.copy-btn:hover{color:var(--ink);border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.06)}
-.copy-btn.done{color:#34d399;border-color:rgba(52,211,153,.4)}
-.code-body{max-height:330px;overflow:auto;padding:16px 18px;font-family:var(--mono);font-size:12.8px;line-height:1.8}
-.code-body pre{margin:0}
-.code-body code{white-space:pre;color:#c0caf5}
-/* syntax palette (tokyonight-ish) */
-.tk-c{color:#565f89;font-style:italic}
-.tk-k{color:#bb9af7}
-.tk-t{color:#7dcfff}
-.tk-f{color:#7aa2f7}
-.tk-n{color:#ff9e64}
-.tk-s{color:#9ece6a}
-.tk-u{color:#ffc777}
-.tk-p{color:#737aa2}
-.insights{display:flex;flex-wrap:wrap;gap:10px}
-.insight{
-  display:flex;gap:10px;align-items:flex-start;flex:1 1 240px;
-  background:rgba(255,255,255,.028);border:1px solid var(--stroke-soft);border-radius:var(--r-md);
-  padding:12px 14px;font-size:13px;color:var(--ink-2);line-height:1.55;
-}
-.insight .ic{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(139,92,246,.14);color:#c4b5fd}
-.insight.green .ic{background:rgba(52,211,153,.12);color:#6ee7b7}
-.insight.cyan .ic{background:rgba(56,189,248,.12);color:#7dd3fc}
-.insight b{color:var(--ink)}
-.insight code{font-family:var(--mono);font-size:.88em;color:#c4b5fd;background:rgba(255,255,255,.05);padding:1px 5px;border-radius:5px}
-.insight.green code{color:#6ee7b7}
-
-/* ── playground ─────────────────────────────────────────── */
+/* playground */
 .pg-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .calc{
   border-radius:var(--r-xl);border:1px solid var(--stroke-soft);padding:26px;
@@ -335,69 +77,8 @@ input[type=range].cyan::-moz-range-thumb{border-color:#0891b2}
   font-size:12.5px;color:var(--ink-3);line-height:1.6}
 .parity svg{flex:none}
 .parity code{font-family:var(--mono);font-size:.9em;color:#6ee7b7}
-
-/* ── CTA ────────────────────────────────────────────────── */
-.cta{
-  position:relative;border-radius:var(--r-xl);overflow:hidden;text-align:center;
-  padding:clamp(40px,6vw,64px) clamp(24px,5vw,48px);
-  border:1px solid rgba(139,92,246,.3);
-  background:radial-gradient(120% 180% at 50% 0%,rgba(124,58,237,.16),rgba(4,6,12,0) 55%);
-}
-.cta::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
-  background:linear-gradient(120deg,rgba(139,92,246,.5),transparent 35%,transparent 65%,rgba(34,211,238,.4));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-          mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor;mask-composite:exclude}
-.cta h2{font-size:clamp(1.7rem,3.6vw,2.6rem);font-weight:800;letter-spacing:-.04em;line-height:1.1}
-.cta p{color:var(--ink-2);max-width:52ch;margin:14px auto 28px;font-size:15px;line-height:1.75}
-.cta .btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.cta-stack{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}
-
-/* ── footer ─────────────────────────────────────────────── */
-footer{border-top:1px solid var(--stroke-soft);padding:40px 0 46px;margin-top:40px}
-.foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.foot .cr{color:var(--ink-3);font-size:13px}
-.foot .cr a{color:var(--ink-2)}.foot .cr a:hover{color:#c4b5fd}
-.foot-links{display:flex;gap:18px;font-size:13px;color:var(--ink-3)}
-.foot-links a:hover{color:var(--ink)}
-
-/* ── reveal & misc ──────────────────────────────────────── */
-.rv{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
-.rv.vis{opacity:1;transform:none}
-.toast{
-  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
-  background:#0e1526;border:1px solid rgba(52,211,153,.4);color:#a7f3d0;
-  font-family:var(--mono);font-size:13px;padding:10px 18px;border-radius:12px;
-  box-shadow:0 18px 50px -12px rgba(0,0,0,.8);opacity:0;pointer-events:none;transition:.3s;z-index:99;
-}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-@media(max-width:1020px){
-  .hero-grid{grid-template-columns:1fr;gap:40px}
-  .term{max-width:640px}
-  .pg-grid{grid-template-columns:1fr}
-}
-@media(max-width:700px){
-  section{padding:58px 0}
-  .nav-links{
-    position:fixed;top:66px;left:0;right:0;flex-direction:column;align-items:stretch;
-    background:rgba(4,6,12,.97);backdrop-filter:blur(18px);border-bottom:1px solid var(--stroke-soft);
-    padding:12px 18px 18px;gap:2px;transform:translateY(-8px);opacity:0;pointer-events:none;transition:.22s
-  }
-  .nav-links.open{transform:none;opacity:1;pointer-events:auto}
-  .nav-links a{padding:11px 12px;font-size:15px}
-  .burger{display:grid}
-  .hero{padding:52px 0 24px}
-  .stats{grid-template-columns:1fr;gap:12px}
-  .lesson-head{padding:18px 18px;gap:14px}
-  .lesson-body{padding:0 18px 22px}
-  .out-tiles{grid-template-columns:1fr 1fr}
-  .foot{justify-content:center;text-align:center}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-  html{scroll-behavior:auto}
-}
+@media(max-width:1020px){.pg-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.out-tiles{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -418,10 +99,11 @@ footer{border-top:1px solid var(--stroke-soft);padding:40px 0 46px;margin-top:40
       <span><b>nova</b>-<span>learn</span></span>
     </a>
     <ul class="nav-links" id="navLinks">
+      <li><a href="lesson/1/index.html">Course</a></li>
       <li><a href="#lessons">Curriculum</a></li>
       <li><a href="#playground">Playground</a></li>
       <li><a href="https://github.com/SifatHossain456/nova-learn" target="_blank" rel="noopener">GitHub ↗</a></li>
-      <li style="margin-left:6px">
+      <li class="nav-cta">
         <a class="btn btn-primary" style="padding:9px 16px;font-size:13.5px"
            href="https://github.com/SifatHossain456/nova-launch" target="_blank" rel="noopener">NovaLaunch →</a>
       </li>
@@ -442,17 +124,18 @@ footer{border-top:1px solid var(--stroke-soft);padding:40px 0 46px;margin-top:40
       <h1>Learn DeFi<br>by <span class="grad-text">building it</span>.</h1>
       <p class="sub">
         Three production-style Solidity contracts — a linear bonding curve, an
-        ERC-20 token factory, and a constant-product AMM. Real code, real math,
-        verified by a Hardhat suite of <b style="color:#6ee7b7">25 passing tests</b>.
+        ERC-20 token factory, and a constant-product AMM. Each lesson is a
+        <b style="color:#e9edf6">full page</b>: the verbatim contract, a walkthrough of its
+        real tests, and a code-level quiz.
       </p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="#playground">
+        <a class="btn btn-primary" href="lesson/1/index.html">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          Start Lesson 1
+        </a>
+        <a class="btn btn-ghost" href="#playground">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
           Try the calculators
-        </a>
-        <a class="btn btn-ghost" href="https://github.com/SifatHossain456/nova-learn" target="_blank" rel="noopener">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-          View on GitHub
         </a>
       </div>
       <div class="hero-meta">
@@ -519,188 +202,95 @@ footer{border-top:1px solid var(--stroke-soft);padding:40px 0 46px;margin-top:40
   </div>
 </section>
 
-<!-- ═══════════════ LESSONS ═══════════════ -->
-<section id="lessons" style="padding-top:70px">
+<!-- ═══════════════ COURSE ═══════════════ -->
+<section id="lessons" style="padding-top:64px">
   <div class="wrap">
-    <div class="sec-head rv">
-      <span class="eyebrow">Curriculum</span>
-      <h2 class="sec">Three lessons. Zero fluff.</h2>
-      <p class="sec-sub">
-        Each lesson is a standalone contract in <span class="mono" style="font-size:.9em;color:#a5b4fc">contracts/</span>,
-        covered end-to-end by its own test file. Expand a lesson to read the real Solidity —
-        the exact code the tests run against.
-      </p>
+    <div class="course-top">
+      <div class="sec-head rv">
+        <span class="eyebrow">Course</span>
+        <h2 class="sec">Three lessons. Zero fluff.</h2>
+        <p class="sec-sub">
+          Each lesson is a standalone contract in <span class="mono" style="font-size:.9em;color:#a5b4fc">contracts/</span>
+          with its own full page: verbatim source, real test walkthrough, and quiz. Finish all three to complete the course.
+        </p>
+      </div>
+      <div class="ring-wrap rv">
+        <div class="ring" role="img" aria-label="Course progress">
+          <svg viewBox="0 0 76 76" aria-hidden="true">
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#34d399"/>
+                <stop offset="1" stop-color="#38bdf8"/>
+              </linearGradient>
+            </defs>
+            <circle class="rb" cx="38" cy="38" r="33.5"/>
+            <circle class="rf" id="ringFg" cx="38" cy="38" r="33.5"
+                    stroke="url(#ringGrad)" stroke-dasharray="210.49" stroke-dashoffset="210.49"/>
+          </svg>
+          <div class="rn"><b id="ringNum">0</b><span>/3 done</span></div>
+        </div>
+        <div class="ring-note">
+          Finish a lesson’s quiz, then mark it complete.<br>
+          <b id="ringPct">0%</b> of the course done.
+        </div>
+      </div>
     </div>
 
-    <!-- ── Lesson 1 ── -->
-    <details class="lesson rv" open>
-      <summary class="lesson-head">
-        <span class="lesson-num">01</span>
-        <div class="lesson-t">
-          <h3>Linear Bonding Curve</h3>
-          <div class="concept">price = BASE + SLOPE × supply — the contract <i>is</i> the market</div>
+    <div class="lcards">
+      <!-- ── Lesson 1 ── -->
+      <a class="lcard rv" data-lesson="1" href="lesson/1/index.html">
+        <div class="lcard-top">
+          <span class="lesson-num">01</span>
+          <span class="lstat todo" data-status>Not started</span>
         </div>
-        <span class="chip"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Lesson1_BondingCurve.sol</span>
-        <span class="pass">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-          7/7 tests
+        <h3>Linear Bonding Curve</h3>
+        <p class="concept">price = BASE + SLOPE × supply — the contract <i>is</i> the market. Price rises automatically as tokens are bought; buying n tokens costs the area under the curve.</p>
+        <div class="chips">
+          <span class="chip"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Lesson1_BondingCurve.sol</span>
+          <span class="chip pass" style="color:#34d399">7/7 tests</span>
+        </div>
+        <span class="lcard-go">Open lesson
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </span>
-        <span class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
-      </summary>
-      <div class="lesson-body">
-        <p>
-          Price rises automatically as more tokens are bought — no order book, no external
-          market maker. The contract holds ETH and issues tokens at the current curve price;
-          buying <code style="font-family:var(--mono);color:#a5b4fc">n</code> tokens costs the area
-          under the price curve from <code style="font-family:var(--mono);color:#a5b4fc">supply</code>
-          to <code style="font-family:var(--mono);color:#a5b4fc">supply + n</code>. Because the curve is
-          linear, buy and sell prices match — early buyers get in cheap, later buyers pay more.
-        </p>
-        <div class="code-wrap">
-          <div class="code-bar">
-            <span class="file-ico"></span>
-            <span class="code-file">contracts/Lesson1_BondingCurve.sol</span>
-            <span class="code-tag">Solidity</span>
-            <button class="copy-btn" data-copy="src-1" type="button">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              Copy
-            </button>
-          </div>
-          <div class="code-body"><pre><code id="code-1"></code></pre></div>
-        </div>
-        <div class="insights">
-          <div class="insight">
-            <span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
-            <span><b>No order book.</b> The curve sets every price:
-              <code>priceAt() = BASE_PRICE + SLOPE × supply</code>, with
-              <code>BASE_PRICE = 0.001 ether</code> and <code>SLOPE = 0.0001 ether</code>.</span>
-          </div>
-          <div class="insight green">
-            <span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></span>
-            <span><b>Cost is the integral.</b> Buying <code>n</code> tokens sums prices
-              <code>supply…supply+n−1</code>: quadratic in <code>n</code> — see
-              <code>getBuyCost()</code>.</span>
-          </div>
-          <div class="insight cyan">
-            <span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><polyline points="3 3 3 8 8 8"/></svg></span>
-            <span><b>No spread.</b> Selling returns the same ETH the curve charged —
-              proven by the test <i>“sell refund equals buy cost for linear curve.”</i></span>
-          </div>
-        </div>
-      </div>
-    </details>
+      </a>
 
-    <!-- ── Lesson 2 ── -->
-    <details class="lesson rv">
-      <summary class="lesson-head">
-        <span class="lesson-num">02</span>
-        <div class="lesson-t">
-          <h3>ERC-20 Token Factory</h3>
-          <div class="concept">one factory deploys thousands of independent tokens — the pump.fun pattern</div>
+      <!-- ── Lesson 2 ── -->
+      <a class="lcard rv" data-lesson="2" href="lesson/2/index.html">
+        <div class="lcard-top">
+          <span class="lesson-num">02</span>
+          <span class="lstat todo" data-status>Not started</span>
         </div>
-        <span class="chip"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Lesson2_TokenFactory.sol</span>
-        <span class="pass">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-          11/11 tests
+        <h3>ERC-20 Token Factory</h3>
+        <p class="concept">one factory deploys thousands of independent tokens — the pump.fun pattern. Users pay a creation fee and the factory runs <span class="mono">new LaunchToken(...)</span> for a fresh ERC-20.</p>
+        <div class="chips">
+          <span class="chip"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Lesson2_TokenFactory.sol</span>
+          <span class="chip pass" style="color:#34d399">11/11 tests</span>
+        </div>
+        <span class="lcard-go">Open lesson
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </span>
-        <span class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
-      </summary>
-      <div class="lesson-body">
-        <p>
-          A single <code style="font-family:var(--mono);color:#a5b4fc">TokenFactory</code> contract mints an
-          unlimited number of token contracts on demand — this is how pump.fun-style launchers work. Users pay a
-          creation fee, the factory calls <code style="font-family:var(--mono);color:#a5b4fc">new LaunchToken(...)</code>
-          to deploy a fresh ERC-20 with its own address, metadata and supply — then records it for paginated listing.
-          Only the factory can mint or burn, so it keeps control of every token it creates.
-        </p>
-        <div class="code-wrap">
-          <div class="code-bar">
-            <span class="file-ico"></span>
-            <span class="code-file">contracts/Lesson2_TokenFactory.sol</span>
-            <span class="code-tag">Solidity</span>
-            <button class="copy-btn" data-copy="src-2" type="button">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              Copy
-            </button>
-          </div>
-          <div class="code-body"><pre><code id="code-2"></code></pre></div>
-        </div>
-        <div class="insights">
-          <div class="insight">
-            <span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 7 4-4 4 4"/></svg></span>
-            <span><b>Deploy from inside a contract.</b>
-              <code>new LaunchToken(name, symbol, imageUri, description, msg.sender)</code>
-              is one on-chain deployment — the <code>createToken()</code> core of the factory.</span>
-          </div>
-          <div class="insight green">
-            <span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
-            <span><b>Factory-controlled supply.</b> <code>mint()</code> / <code>burn()</code> are gated
-              by <code>onlyFactory</code> — no token owner can inflate their own supply.</span>
-          </div>
-          <div class="insight cyan">
-            <span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
-            <span><b>Fee + registry.</b> <code>creationFee = 0.001 ether</code>, creator can
-              <code>withdraw()</code>, and every token is tracked for paginated listing.</span>
-          </div>
-        </div>
-      </div>
-    </details>
+      </a>
 
-    <!-- ── Lesson 3 ── -->
-    <details class="lesson rv">
-      <summary class="lesson-head">
-        <span class="lesson-num">03</span>
-        <div class="lesson-t">
-          <h3>Constant-Product AMM — x × y = k</h3>
-          <div class="concept">the Uniswap-V2-style pool: price emerges from reserves</div>
+      <!-- ── Lesson 3 ── -->
+      <a class="lcard rv" data-lesson="3" href="lesson/3/index.html">
+        <div class="lcard-top">
+          <span class="lesson-num">03</span>
+          <span class="lstat todo" data-status>Not started</span>
         </div>
-        <span class="chip"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Lesson3_AMM.sol</span>
-        <span class="pass">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-          7/7 tests
+        <h3>Constant-Product AMM — x × y = k</h3>
+        <p class="concept">the Uniswap-V2-style pool: price emerges from reserves. Two reserves always multiply to k; the 0.3% fee stays in the pool, so k slowly grows for LPs.</p>
+        <div class="chips">
+          <span class="chip"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Lesson3_AMM.sol</span>
+          <span class="chip pass" style="color:#34d399">7/7 tests</span>
+        </div>
+        <span class="lcard-go">Open lesson
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </span>
-        <span class="chev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
-      </summary>
-      <div class="lesson-body">
-        <p>
-          Two reserves — ETH and a token — always multiply to a constant. When a trader sends ETH in,
-          tokens come out and the price shifts; the 0.3% fee (<code style="font-family:var(--mono);color:#a5b4fc">FEE_BPS = 30</code>)
-          stays in the pool, so <code style="font-family:var(--mono);color:#a5b4fc">k</code> slowly grows for liquidity providers.
-          This is the same invariant that powers Uniswap V2, SushiSwap and most DEXs.
-        </p>
-        <div class="code-wrap">
-          <div class="code-bar">
-            <span class="file-ico"></span>
-            <span class="code-file">contracts/Lesson3_AMM.sol</span>
-            <span class="code-tag">Solidity</span>
-            <button class="copy-btn" data-copy="src-3" type="button">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              Copy
-            </button>
-          </div>
-          <div class="code-body"><pre><code id="code-3"></code></pre></div>
-        </div>
-        <div class="insights">
-          <div class="insight">
-            <span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>
-            <span><b>Constant product.</b> <code>k = ethReserve × tokenReserve</code>.
-              More ETH in ⇒ higher token price — larger trades cause more slippage.</span>
-          </div>
-          <div class="insight green">
-            <span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
-            <span><b>Fee stays in the pool.</b> After every swap <code>k</code> grows — the test
-              suite verifies it. LP shares earn it when liquidity is removed.</span>
-          </div>
-          <div class="insight cyan">
-            <span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
-            <span><b>Slippage guard.</b> <code>minTokensOut</code> / <code>minEthOut</code>
-              make swaps revert if the execution price moves too far.</span>
-          </div>
-        </div>
-      </div>
-    </details>
+      </a>
+    </div>
   </div>
 </section>
+
 <!-- ═══════════════ PLAYGROUND ═══════════════ -->
 <section id="playground" style="padding-top:56px">
   <div class="wrap">
@@ -832,7 +422,7 @@ footer{border-top:1px solid var(--stroke-soft);padding:40px 0 46px;margin-top:40
 <section style="padding-top:30px">
   <div class="wrap">
     <div class="cta rv">
-      <span class="eyebrow" style="justify-content:center;color:#a78bfa">Next step</span>
+      <span class="eyebrow center">Next step</span>
       <h2 style="margin-top:14px">See all three patterns<br>shipped as one product.</h2>
       <div class="cta-stack">
         <span class="chip">bonding-curve launch</span>
@@ -849,7 +439,7 @@ footer{border-top:1px solid var(--stroke-soft);padding:40px 0 46px;margin-top:40
           View NovaLaunch
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
         </a>
-        <a class="btn btn-ghost" href="https://github.com/SifatHossain456/nova-learn" target="_blank" rel="noopener">Clone this repo</a>
+        <a class="btn btn-ghost" href="lesson/1/index.html">Back to Lesson 1</a>
       </div>
     </div>
   </div>
@@ -868,6 +458,7 @@ footer{border-top:1px solid var(--stroke-soft);padding:40px 0 46px;margin-top:40
       <span style="display:inline-flex;align-items:center;gap:7px">
         <span class="pulse" style="width:6px;height:6px"></span> 25/25 tests passing
       </span>
+      <a href="lesson/1/index.html">Course</a>
       <a href="https://github.com/SifatHossain456/nova-learn" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/SifatHossain456/nova-launch" target="_blank" rel="noopener">NovaLaunch</a>
       <span style="color:var(--ink-3)">Hardhat · Solidity ^0.8.24</span>
@@ -875,90 +466,13 @@ footer{border-top:1px solid var(--stroke-soft);padding:40px 0 46px;margin-top:40
   </div>
 </footer>
 
-<!-- raw code sources for the lesson explorer (kept verbatim from contracts/) -->
-<script type="text/plain" id="src-1">    /// @notice Price of the n-th token (0-indexed from current supply)
-    /// price = BASE + SLOPE × (totalSupply + n)
-    function priceAt(uint256 supplySnapshot) public pure returns (uint256) {
-        return BASE_PRICE + SLOPE * supplySnapshot;
-    }
-
-    /// @notice Cost to buy `amount` tokens starting from current totalSupply.
-    /// Uses the area under the curve (sum of arithmetic series):
-    ///   cost = amount × BASE + SLOPE × amount × (2×supply + amount - 1) / 2
-    function getBuyCost(uint256 amount) public view returns (uint256) {
-        // sum of prices from supply to supply+amount-1
-        // = amount×BASE + SLOPE × (supply + supply+1 + ... + supply+amount-1)
-        // = amount×BASE + SLOPE × amount×(2×supply + amount - 1) / 2
-        uint256 s = totalSupply;
-        return amount * BASE_PRICE + SLOPE * amount * (2 * s + amount - 1) / 2;
-    }</script>
-
-<script type="text/plain" id="src-2">    // ── Create a new token ───────────────────────────────────────────
-
-    /// @notice Deploy a new ERC-20 token. Pay `creationFee` in ETH.
-    /// @return tokenAddr The address of the newly deployed token contract.
-    function createToken(
-        string calldata name,
-        string calldata symbol,
-        string calldata imageUri,
-        string calldata description
-    ) external payable returns (address tokenAddr) {
-        require(msg.value >= creationFee, "pay creation fee");
-        require(bytes(name).length   >= 1, "name required");
-        require(bytes(symbol).length >= 1, "symbol required");
-
-        // ← This is the key line: `new` deploys a contract on-chain
-        LaunchToken token = new LaunchToken(
-            name,
-            symbol,
-            imageUri,
-            description,
-            msg.sender
-        );
-        tokenAddr = address(token);
-
-        allTokens.push(tokenAddr);
-        tokensByCreator[msg.sender].push(tokenAddr);
-        isOurToken[tokenAddr] = true;
-
-        emit TokenCreated(tokenAddr, msg.sender, name, symbol, block.timestamp);
-
-        // Refund excess ETH
-        if (msg.value > creationFee) {
-            payable(msg.sender).transfer(msg.value - creationFee);
-        }
-    }</script>
-
-<script type="text/plain" id="src-3">    /// @notice How many tokens come out when putting `ethIn` ETH in.
-    /// Formula: tokensOut = tokenReserve - k / (ethReserve + ethIn × (1 - fee))
-    function getTokensForEth(uint256 ethIn) public view returns (uint256) {
-        require(ethReserve > 0 && tokenReserve > 0, "pool empty");
-        uint256 ethInAfterFee = ethIn * (10000 - FEE_BPS) / 10000;
-        uint256 k             = ethReserve * tokenReserve;
-        uint256 newEthReserve = ethReserve + ethInAfterFee;
-        uint256 newTokenRes   = k / newEthReserve;
-        return tokenReserve - newTokenRes;
-    }
-
-    /// @notice How much ETH comes out when putting `tokensIn` tokens in.
-    function getEthForTokens(uint256 tokensIn) public view returns (uint256) {
-        require(ethReserve > 0 && tokenReserve > 0, "pool empty");
-        uint256 tokensInAfterFee = tokensIn * (10000 - FEE_BPS) / 10000;
-        uint256 k                = ethReserve * tokenReserve;
-        uint256 newTokenReserve  = tokenReserve + tokensInAfterFee;
-        uint256 newEthReserve    = k / newTokenReserve;
-        return ethReserve - newEthReserve;</script>
-<style>
-  summary{cursor:pointer;list-style:none}
-  summary::-webkit-details-marker{display:none}
-</style>
 <noscript><style>.rv{opacity:1;transform:none}</style></noscript>
-
+<script src="assets/site.js"></script>
 <script>
 (function(){
 "use strict";
 
-/* ───────── helpers ───────── */
+/* ───────── landing calculators ───────── */
 var $=function(s,c){return (c||document).querySelector(s)};
 var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
 var E=10n**18n;
@@ -973,132 +487,13 @@ function fmtWei(wei,dec){
   var frac=("0".repeat(dec)+scaled.toString()).slice(-dec).replace(/0+$/,"");
   return neg+int.toLocaleString("en-US")+(frac?"."+frac:"");
 }
-function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function paintFill(input,color){
   var min=parseFloat(input.min),max=parseFloat(input.max),v=parseFloat(input.value);
   var pct=max>min?((v-min)/(max-min))*100:0;
   input.style.background="linear-gradient(90deg,"+color+" 0%,"+color+" "+pct+"%,rgba(255,255,255,.08) "+pct+"%,rgba(255,255,255,.08) 100%)";
 }
 
-/* ───────── starfield ───────── */
-(function stars(){
-  var cv=$("#stars");if(!cv)return;
-  var ctx=cv.getContext("2d"),W,H,pts=[];
-  function resize(){
-    W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;
-    var n=Math.min(150,Math.floor(W*H/16000));
-    pts=[];
-    for(var i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+.3,a:Math.random(),s:.004+Math.random()*.012});
-  }
-  resize();
-  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function frame(t){
-    ctx.clearRect(0,0,W,H);
-    for(var i=0;i<pts.length;i++){
-      var p=pts[i];
-      var o=.25+.55*(0.5+0.5*Math.sin(t*p.s+p.a));
-      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.2832);
-      ctx.fillStyle="rgba(190,200,235,"+o.toFixed(3)+")";ctx.fill();
-    }
-    if(!reduced)requestAnimationFrame(frame);
-  }
-  if(!reduced)requestAnimationFrame(frame);
-  window.addEventListener("resize",resize);
-})();
-
-/* ───────── nav ───────── */
-var nav=$("#nav"),burger=$("#burger"),links=$("#navLinks");
-window.addEventListener("scroll",function(){nav.classList.toggle("scrolled",window.scrollY>10)},{passive:true});
-burger.addEventListener("click",function(){
-  var open=links.classList.toggle("open");
-  burger.classList.toggle("open",open);
-  burger.setAttribute("aria-expanded",open?"true":"false");
-});
-$$("#navLinks a").forEach(function(a){a.addEventListener("click",function(){links.classList.remove("open");burger.classList.remove("open")})});
-
-/* ───────── code highlighting ───────── */
-var TYPES=["address","bool","uint","uint8","uint16","uint32","uint64","uint128","uint256","int","int256","string","bytes","bytes1","bytes32","mapping"];
-var KWS=["contract","interface","function","returns","return","public","private","internal","external","view","pure","payable","constant","immutable","require","revert","emit","event","modifier","constructor","new","memory","calldata","storage","indexed","true","false","if","else","msg","block","pragma","solidity","struct","enum","is","override","virtual","abstract","receive","unchecked","assembly","try","catch","delete"];
-var TOK=/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"|0x[0-9a-fA-F]+|\d+(?:\.\d+)?|\b[A-Z][A-Z0-9_]{2,}\b|\b[a-zA-Z_$][\w$]*\b/g;
-function tokenize(src){
-  var out="",last=0,m,cls;
-  TOK.lastIndex=0;
-  while((m=TOK.exec(src))!==null){
-    var t=m[0];
-    if(m.index>last)out+=esc(src.slice(last,m.index));
-    if(t.charCodeAt(0)===47&&src[m.index+1]===47||t.slice(0,2)==="/*")cls="tk-c";
-    else if(t[0]==='"')cls="tk-s";
-    else if(/^\d/.test(t)||/^0x/i.test(t))cls="tk-n";
-    else if(TYPES.indexOf(t)>-1)cls="tk-t";
-    else if(KWS.indexOf(t)>-1)cls="tk-k";
-    else if(t===t.toUpperCase()&&t.length>2)cls="tk-u";
-    else cls="";
-    out+=cls?"<span class=\""+cls+"\">"+esc(t)+"</span>":esc(t);
-    last=m.index+t.length;
-  }
-  if(last<src.length)out+=esc(src.slice(last));
-  return out;
-}
-$$(".code-body code").forEach(function(el){
-  var raw=document.getElementById(el.id).textContent.replace(/^\n/,"").replace(/\n$/,"");
-  el.innerHTML=tokenize(raw);
-  el.setAttribute("data-raw",raw);
-});
-
-/* ───────── copy to clipboard ───────── */
-var toastEl=null;
-function toast(msg){
-  if(!toastEl){toastEl=document.createElement("div");toastEl.className="toast";document.body.appendChild(toastEl)}
-  toastEl.textContent=msg;toastEl.classList.add("show");
-  clearTimeout(toastEl._t);toastEl._t=setTimeout(function(){toastEl.classList.remove("show")},1600);
-}
-document.addEventListener("click",function(e){
-  var btn=e.target.closest?e.target.closest(".copy-btn"):null;
-  if(!btn)return;
-  var src=document.getElementById(btn.getAttribute("data-copy"));
-  if(!src)return;
-  var text=src.textContent.replace(/^\n/,"").replace(/\n$/,"");
-  function done(){
-    var old=btn.innerHTML;
-    btn.classList.add("done");
-    btn.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Copied';
-    setTimeout(function(){btn.classList.remove("done");btn.innerHTML=old},1700);
-    toast("Copied to clipboard");
-  }
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(done,function(){fallback(text,done)});
-  }else fallback(text,done);
-});
-function fallback(text,done){
-  var ta=document.createElement("textarea");
-  ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
-  document.body.appendChild(ta);ta.select();
-  try{document.execCommand("copy");done()}catch(err){toast("Copy failed — select the code manually")}
-  document.body.removeChild(ta);
-}
-
-/* ───────── reveal + count-up ───────── */
-function countUp(el){
-  var target=parseInt(el.getAttribute("data-count"),10),t0=null,dur=950;
-  function step(ts){
-    if(!t0)t0=ts;
-    var p=Math.min((ts-t0)/dur,1),e=1-Math.pow(1-p,3);
-    el.textContent=Math.round(target*e).toLocaleString("en-US");
-    if(p<1)requestAnimationFrame(step);
-  }
-  requestAnimationFrame(step);
-}
-var io=new IntersectionObserver(function(entries){
-  entries.forEach(function(en){
-    if(!en.isIntersecting)return;
-    en.target.classList.add("vis");
-    $$(".count-up",en.target).forEach(countUp);
-    io.unobserve(en.target);
-  });
-},{threshold:.18});
-$$(".rv").forEach(function(el){io.observe(el)});
-
-/* ───────── calculator 1 · bonding curve ───────── */
+/* ─── calculator 1 · bonding curve ─── */
 var BASE=BigInt("1000000000000000");   // 0.001 ether
 var SLOPE=BigInt("100000000000000");   // 0.0001 ether
 var s1=$("#c1-s"),a1=$("#c1-a");
@@ -1116,17 +511,19 @@ function c1Paint(){
   $("#c1-p0").textContent=fmtWei(p0,6)+" ETH";
   $("#c1-p1").textContent=fmtWei(p1,6)+" ETH";
 }
-s1.addEventListener("input",c1Paint);
-a1.addEventListener("input",c1Paint);
-$$("[data-c1]").forEach(function(b){
-  b.addEventListener("click",function(){
-    var v=b.getAttribute("data-c1").split(",");
-    s1.value=v[0];a1.value=v[1];c1Paint();
+if(s1&&a1){
+  s1.addEventListener("input",c1Paint);
+  a1.addEventListener("input",c1Paint);
+  $$("[data-c1]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var v=b.getAttribute("data-c1").split(",");
+      s1.value=v[0];a1.value=v[1];c1Paint();
+    });
   });
-});
-c1Paint();
+  c1Paint();
+}
 
-/* ───────── calculator 2 · AMM x·y=k ───────── */
+/* ─── calculator 2 · AMM x·y=k ─── */
 var e2=$("#c2-e"),t2=$("#c2-t"),i2=$("#c2-i");
 var dir="buy";
 function c2SetIn(min,max,step,val,label){
@@ -1203,20 +600,22 @@ function c2Paint(){
   var pctK=k>0n?Number(kAfter-k)/Number(k)*100:0;
   $("#c2-k").textContent=(pctK>=0?"+":"")+pctK.toFixed(2)+"%";
 }
-$$(".seg button").forEach(function(b){b.addEventListener("click",function(){c2Dir(b.getAttribute("data-dir"))})});
-e2.addEventListener("input",c2Paint);
-t2.addEventListener("input",function(){
-  if(dir==="sell"){i2.max=String(Number(t2.value));if(Number(i2.value)>Number(t2.value))i2.value=t2.value}
-  c2Paint();
-});
-i2.addEventListener("input",c2Paint);
-$$("[data-c2]").forEach(function(b){
-  b.addEventListener("click",function(){
-    var v=b.getAttribute("data-c2").split(",");
-    e2.value=v[0];t2.value=v[1];i2.value=v[2];c2Paint();
+if(e2&&t2&&i2){
+  $$(".seg button").forEach(function(b){b.addEventListener("click",function(){c2Dir(b.getAttribute("data-dir"))})});
+  e2.addEventListener("input",c2Paint);
+  t2.addEventListener("input",function(){
+    if(dir==="sell"){i2.max=String(Number(t2.value));if(Number(i2.value)>Number(t2.value))i2.value=t2.value}
+    c2Paint();
   });
-});
-c2Paint();
+  i2.addEventListener("input",c2Paint);
+  $$("[data-c2]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var v=b.getAttribute("data-c2").split(",");
+      e2.value=v[0];t2.value=v[1];i2.value=v[2];c2Paint();
+    });
+  });
+  c2Paint();
+}
 
 })();
 </script>

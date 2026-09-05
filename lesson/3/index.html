@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Lesson 3 — Constant-Product AMM — x × y = k · nova-learn</title>
+<meta name="description" content="the Uniswap-V2-style pool: price emerges from reserves. Verbatim contract source from Lesson3_AMM.sol, a walkthrough of its 7 real Hardhat tests, and a code-level quiz.">
+<meta property="og:title" content="Lesson 3 — Constant-Product AMM — x × y = k · nova-learn">
+<meta property="og:description" content="the Uniswap-V2-style pool: price emerges from reserves">
+<meta property="og:type" content="article">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='30' font-weight='800' fill='%23040810' text-anchor='middle'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="bg-fx"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div><div class="orb orb-4"></div></div>
+<canvas id="stars" aria-hidden="true"></canvas>
+<nav class="nav" id="nav"><div class="wrap nav-in">
+<a class="brand" href="../../index.html" aria-label="nova-learn home"><span class="brand-mark">{}</span><span><b>nova</b>-<span>learn</span></span></a>
+<ul class="nav-links" id="navLinks"><li><a href="../../index.html#lessons">Course</a></li><li><a href="../../index.html#playground">Playground</a></li><li><a href="https://github.com/SifatHossain456/nova-learn" target="_blank" rel="noopener">GitHub ↗</a></li></ul>
+<button class="burger" id="burger" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button>
+</div></nav>
+<main>
+<section class="lesson-hero">
+<div class="wrap hero-grid">
+<div class="rv vis">
+<div class="badge-row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<span class="badge violet"><span class="pulse" style="background:#a78bfa"></span>Lesson 03 · Solidity</span>
+<span class="pass"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> 7/7 tests</span>
+<span class="pass" data-hero-status style="display:none"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Completed</span>
+</div>
+<h1>Constant-Product AMM</h1>
+<p class="sub">Two reserves — ETH and a token — always multiply to <code>k</code>. Send ETH in, receive tokens out, and the price moves against you; the 0.3% fee stays in the pool. Price is not a formula here: it emerges from the reserves.</p>
+<div class="btn-row"><a class="btn btn-primary" href="#contract"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Read the contract</a><a class="btn btn-ghost" href="https://github.com/SifatHossain456/nova-learn/blob/main/Lesson3_AMM.test.js" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> See the tests</a></div>
+<div class="hero-meta"><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Lesson3_AMM.sol · 166 lines</span><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> 7 passing tests</span><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Solidity ^0.8.24</span></div>
+</div>
+<div class="term rv vis" role="img" aria-label="Hardhat test output for the lesson contract: all 7 tests passing">
+<div class="term-bar">
+<span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+<span class="term-title">npx hardhat test Lesson3_AMM.test.js</span>
+<span class="term-badge">✓ 7/7</span>
+</div>
+<div class="term-body">
+<span class="prompt">$</span> <span class="in">npx hardhat test Lesson3_AMM.test.js</span><span class="term-caret"></span>
+<span class="suite">Lesson 3 — AMM (x×y=k)</span>
+<span class="ind2 ok">✓ pool is initialised with correct reserves</span><span class="ind2 ok">✓ k (ethReserve × tokenReserve) is constant before and after swap</span><span class="ind2 ok">✓ buying tokens raises the price (price impact)</span><span class="ind2 dim">… 4 more</span><span class="ind1 pass-line">7 passing</span>
+</div>
+</div>
+</div>
+</section>
+<section id="why" style="padding-top:24px">
+<div class="wrap">
+<div class="sec-head rv"><span class="eyebrow">Why this matters</span><h2 class="sec">Price emerges from reserves.</h2><p class="sec-sub">The invariant that powers Uniswap V2, SushiSwap and most DEXs — constant product `x × y = k`, with the fee staying in the pool. Read it in the exact code the tests run.</p></div>
+<div class="prose why rv"><p>An AMM replaces the order book with a pool and a single invariant: <code>ethReserve × tokenReserve = k</code>. When you call <code>swapETHForToken()</code>, the contract applies the 0.3% fee (<code>FEE_BPS = 30</code>, so only 99.7% of your ETH counts toward the product), recomputes the reserves, and hands you the tokens the invariant releases — <code>tokensOut = tokenReserve − k / (ethReserve + ethIn × 0.997)</code> (lines 63–70). The pool always has a quote, but unlike the bonding curve there is no price *formula*: <code>spotPrice()</code> just reports the ratio of whatever is in the pool (lines 83–86).</p><p>Trades move the market, and big trades move it a lot. Buying raises the ETH reserve and shrinks the token reserve, so the next token costs more — that is price impact, and it grows with trade size (the test “larger buys have more price impact” proves 5 ETH returns less than 50× a 0.1 ETH swap). The fee compounds in the LPs' favour: it stays inside the reserves, so <code>k</code> drifts upward after every swap. The pool pays its liquidity providers from the trades it matches.</p><p>Liquidity is a position, not a donation. The first LP sets the ratio and receives shares equal to the ETH they deposited (the bootstrap branch, lines 95–99). Later LPs must add both assets in the same ratio or the pool reverts with &quot;token ratio mismatch&quot; (line 103), which stops imbalanced liquidity from being dumped. Burning shares in <code>removeLiquidity()</code> pays out a proportional slice of both reserves (lines 120–136), and <code>minTokensOut</code> / <code>minEthOut</code> convert a harmful price move into a clean revert instead of a bad fill (lines 140–150).</p></div>
+<div class="insights"><div class="insight ">
+<span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg></span>
+<span><b>Constant product.</b> <code>k = ethReserve × tokenReserve</code> — swaps slide along the hyperbola; the invariant, not an oracle, sets price (lines 65–69).</span>
+</div><div class="insight green">
+<span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-6 4 3 5-8"/></svg></span>
+<span><b>Fee stays in the pool.</b> Only 99.7% of the input moves the product, so <code>k</code> grows — the suite asserts <code>kAfter ≥ kBefore</code> (lines 46, 65).</span>
+</div><div class="insight cyan">
+<span class="ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+<span><b>Slippage guard.</b> <code>require(tokensOut &gt;= minTokensOut, &quot;slippage exceeded&quot;)</code> protects traders from bad fills (line 143).</span>
+</div></div>
+</div>
+</section>
+<section id="contract" style="padding-top:44px">
+<div class="wrap">
+<div class="sec-head rv"><span class="eyebrow">The contract</span><h2 class="sec">Read every line of Lesson3_AMM.sol</h2><p class="sec-sub">Verbatim source from <span class="mono" style="color:#a5b4fc">contracts/Lesson3_AMM.sol</span>. The line numbers below are real — the tests compile and run this exact source.</p></div>
+<div class="code-wrap rv">
+<div class="code-bar"><span class="file-ico"></span><span class="code-file">contracts/Lesson3_AMM.sol</span><span class="code-tag">Solidity · 166 lines</span><button class="copy-btn" data-copy="src-3" type="button"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button></div>
+<div class="code-body"><pre><code data-src="src-3"></code></pre></div>
+</div>
+<script type="text/plain" id="src-3">// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+// ══════════════════════════════════════════════════════════════════════
+//  LESSON 3 — Constant-Product AMM  (x × y = k)
+//
+//  This is the core of Uniswap V2, SushiSwap, and most DEXs.
+//
+//  Invariant:  tokenReserve × ethReserve = k   (constant)
+//
+//  When someone buys tokens with ETH:
+//    newEthReserve   = ethReserve + ethIn
+//    newTokenReserve = k / newEthReserve
+//    tokensOut       = tokenReserve - newTokenReserve
+//
+//  Price = ethReserve / tokenReserve   (ETH per token)
+//
+//  Key difference from bonding curve:
+//    Bonding curve: price follows a FORMULA (always predictable)
+//    AMM: price emerges from RESERVES (changes with every trade)
+//
+//  pump.fun combines BOTH:
+//    Phase 1 (bonding curve): price rises as tokens sell
+//    Phase 2 (AMM/DEX):      once fully funded, migrate to Raydium/Uniswap
+// ══════════════════════════════════════════════════════════════════════
+
+interface IERC20 {
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function transfer(address to, uint256 amount) external returns (bool);
+    function balanceOf(address account) external view returns (uint256);
+}
+
+contract AMM {
+
+    // ── State ───────────────────────────────────────────────────────
+    IERC20 public token;
+    address public owner;
+
+    uint256 public tokenReserve;
+    uint256 public ethReserve;
+
+    // LP (liquidity provider) shares
+    uint256 public totalShares;
+    mapping(address => uint256) public shares;
+
+    uint256 public constant FEE_BPS = 30; // 0.3% fee (like Uniswap V2)
+
+    // ── Events ──────────────────────────────────────────────────────
+    event LiquidityAdded  (address indexed provider, uint256 ethIn, uint256 tokensIn, uint256 sharesIssued);
+    event LiquidityRemoved(address indexed provider, uint256 ethOut, uint256 tokensOut, uint256 sharesBurned);
+    event SwapETHForToken (address indexed buyer, uint256 ethIn, uint256 tokensOut);
+    event SwapTokenForETH (address indexed seller, uint256 tokensIn, uint256 ethOut);
+
+    constructor(address _token) {
+        token = IERC20(_token);
+        owner = msg.sender;
+    }
+
+    // ── Core AMM math ────────────────────────────────────────────────
+
+    /// @notice How many tokens come out when putting `ethIn` ETH in.
+    /// Formula: tokensOut = tokenReserve - k / (ethReserve + ethIn × (1 - fee))
+    function getTokensForEth(uint256 ethIn) public view returns (uint256) {
+        require(ethReserve > 0 && tokenReserve > 0, "pool empty");
+        uint256 ethInAfterFee = ethIn * (10000 - FEE_BPS) / 10000;
+        uint256 k             = ethReserve * tokenReserve;
+        uint256 newEthReserve = ethReserve + ethInAfterFee;
+        uint256 newTokenRes   = k / newEthReserve;
+        return tokenReserve - newTokenRes;
+    }
+
+    /// @notice How much ETH comes out when putting `tokensIn` tokens in.
+    function getEthForTokens(uint256 tokensIn) public view returns (uint256) {
+        require(ethReserve > 0 && tokenReserve > 0, "pool empty");
+        uint256 tokensInAfterFee = tokensIn * (10000 - FEE_BPS) / 10000;
+        uint256 k                = ethReserve * tokenReserve;
+        uint256 newTokenReserve  = tokenReserve + tokensInAfterFee;
+        uint256 newEthReserve    = k / newTokenReserve;
+        return ethReserve - newEthReserve;
+    }
+
+    /// @notice Current spot price: how much ETH per 1 token
+    function spotPrice() external view returns (uint256) {
+        if (tokenReserve == 0) return 0;
+        return (ethReserve * 1e18) / tokenReserve;  // scaled by 1e18
+    }
+
+    // ── Add liquidity ────────────────────────────────────────────────
+
+    /// @notice Add ETH + tokens to the pool. Receive LP shares.
+    /// First LP sets the ratio. Subsequent LPs must match existing ratio.
+    function addLiquidity(uint256 tokenAmount) external payable returns (uint256 sharesIssued) {
+        require(msg.value > 0 && tokenAmount > 0, "amounts must be > 0");
+
+        if (totalShares == 0) {
+            // First liquidity provider sets the price
+            ethReserve   = msg.value;
+            tokenReserve = tokenAmount;
+            sharesIssued = msg.value; // shares = ETH deposited (bootstrap)
+        } else {
+            // Must maintain existing ratio: tokens/ETH = tokenReserve/ethReserve
+            uint256 requiredTokens = (msg.value * tokenReserve) / ethReserve;
+            require(tokenAmount >= requiredTokens, "token ratio mismatch");
+
+            sharesIssued  = (msg.value * totalShares) / ethReserve;
+            ethReserve   += msg.value;
+            tokenReserve += tokenAmount;
+        }
+
+        totalShares      += sharesIssued;
+        shares[msg.sender] += sharesIssued;
+
+        token.transferFrom(msg.sender, address(this), tokenAmount);
+        emit LiquidityAdded(msg.sender, msg.value, tokenAmount, sharesIssued);
+    }
+
+    // ── Remove liquidity ─────────────────────────────────────────────
+
+    /// @notice Burn LP shares to get proportional ETH + tokens back.
+    function removeLiquidity(uint256 sharesToBurn) external returns (uint256 ethOut, uint256 tokensOut) {
+        require(shares[msg.sender] >= sharesToBurn, "not enough shares");
+        require(totalShares > 0, "no liquidity");
+
+        ethOut    = (ethReserve   * sharesToBurn) / totalShares;
+        tokensOut = (tokenReserve * sharesToBurn) / totalShares;
+
+        shares[msg.sender] -= sharesToBurn;
+        totalShares        -= sharesToBurn;
+        ethReserve         -= ethOut;
+        tokenReserve       -= tokensOut;
+
+        payable(msg.sender).transfer(ethOut);
+        token.transfer(msg.sender, tokensOut);
+
+        emit LiquidityRemoved(msg.sender, ethOut, tokensOut, sharesToBurn);
+    }
+
+    // ── Swap ETH → Token ─────────────────────────────────────────────
+
+    function swapETHForToken(uint256 minTokensOut) external payable {
+        require(msg.value > 0, "send ETH");
+        uint256 tokensOut = getTokensForEth(msg.value);
+        require(tokensOut >= minTokensOut, "slippage exceeded");
+
+        ethReserve   += msg.value;
+        tokenReserve -= tokensOut;
+
+        token.transfer(msg.sender, tokensOut);
+        emit SwapETHForToken(msg.sender, msg.value, tokensOut);
+    }
+
+    // ── Swap Token → ETH ─────────────────────────────────────────────
+
+    function swapTokenForETH(uint256 tokensIn, uint256 minEthOut) external {
+        require(tokensIn > 0, "send tokens");
+        uint256 ethOut = getEthForTokens(tokensIn);
+        require(ethOut >= minEthOut, "slippage exceeded");
+
+        tokenReserve += tokensIn;
+        ethReserve   -= ethOut;
+
+        token.transferFrom(msg.sender, address(this), tokensIn);
+        payable(msg.sender).transfer(ethOut);
+        emit SwapTokenForETH(msg.sender, tokensIn, ethOut);
+    }
+}</script>
+</div>
+</section>
+<section id="tests" style="padding-top:44px">
+<div class="wrap">
+<div class="sec-head rv"><span class="eyebrow">Test walkthrough</span><h2 class="sec">What the 7 tests actually check.</h2><p class="sec-sub">Each line below is a real `it("...")` title from <span class="mono" style="color:#a5b4fc">Lesson3_AMM.test.js</span>, with a one-line note on what each one pins down.</p></div>
+<div class="walk rv"><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;pool is initialised with correct reserves&quot;</b><span>Bootstrap <code>addLiquidity(10000 tokens, { value: 10 ETH })</code> sets both reserves; <code>spotPrice()</code> reports 0.001 ETH/token (lines 95–99, 83–86).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;k (ethReserve × tokenReserve) is constant before and after swap&quot;</b><span>After a 1 ETH buy, <code>ethReserve × tokenReserve</code> is ≥ its old value — the retained fee grows <code>k</code> (lines 65–69).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;buying tokens raises the price (price impact)&quot;</b><span>A 2 ETH buy shifts the reserves, so <code>spotPrice()</code> is higher afterwards (lines 140–150).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;larger buys have more price impact (slippage)&quot;</b><span><code>getTokensForEth(5 ETH) / getTokensForEth(0.1 ETH) &lt; 50</code> — price impact bites harder on bigger trades (lines 63–70).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;buy then sell returns less ETH than paid (0.3% fee × 2)&quot;</b><span>Buying then selling the same tokens crosses the 0.3% fee twice plus price impact, so the trader ends with less ETH (lines 65, 75).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;LP can remove liquidity and get proportional ETH + tokens&quot;</b><span><code>removeLiquidity(shares)</code> returns the holder's proportional ETH + tokens; removing everything empties the pool (lines 120–136).</span></div>
+</div><div class="walk-item">
+<span class="walk-ic"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+<div class="walk-t"><b>&quot;swap reverts if slippage exceeds minOut&quot;</b><span>Asking for almost the whole token reserve as <code>minTokensOut</code> reverts with &quot;slippage exceeded&quot; (line 143).</span></div>
+</div></div>
+</div>
+</section>
+
+<section id="run" style="padding-top:40px">
+<div class="wrap">
+<div class="sec-head rv">
+<span class="eyebrow">Run it yourself</span>
+<h2 class="sec">Run it yourself.</h2>
+<p class="sec-sub">Clone the repo, run the exact suite from the walkthrough above, then break it on purpose and watch the tests catch you.</p>
+</div>
+<div class="run rv">
+<div class="run-head"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> bash — local (Hardhat · Solidity ^0.8.24)</div>
+<div class="run-body">
+<span class="lbl">Install once</span>
+<span class="pr">$</span> <span class="cm">npm install</span>
+<span class="lbl">Run this lesson&rsquo;s suite</span>
+<span class="pr">$</span> <span class="cm">npx hardhat test test/Lesson3_AMM.test.js</span>
+<span class="lbl">Run the whole course suite</span>
+<span class="pr">$</span> <span class="cm">npx hardhat test</span> <span class="ok"># 25 tests, 3 contracts</span>
+<span class="note">Try it: swap 0.1 ETH and then 5 ETH through <code>getTokensForEth</code> and compare outputs — that's price impact made visible. Then call <code>swapETHForToken</code> with <code>minTokensOut</code> above the pool's reserve and watch the slippage guard revert.</span>
+</div>
+</div>
+</div>
+</section>
+
+<section style="padding:40px 0 8px"><nav class="wrap pn" aria-label="Lesson navigation"><a class="" href="../2/index.html"><span class="lbl">Lesson 02 — prev</span><span class="ttl"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> ERC-20 Token Factory</span></a><a class="next" href="../../index.html#lessons"><span class="lbl">Next — Course overview</span><span class="ttl"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg> All lessons — back to the course</span></a></nav></section>
+</main>
+<footer>
+<div class="wrap foot">
+<div class="cr">nova-learn · built by <a href="https://github.com/SifatHossain456" target="_blank" rel="noopener">SifatHossain456</a> · <a href="https://github.com/SifatHossain456/nova-learn" target="_blank" rel="noopener">MIT</a></div>
+<div class="foot-links"><span style="display:inline-flex;align-items:center;gap:7px"><span class="pulse" style="width:6px;height:6px"></span> 7/7 tests passing</span>
+<a href="https://github.com/SifatHossain456/nova-learn" target="_blank" rel="noopener">GitHub</a>
+<a href="https://github.com/SifatHossain456/nova-learn/blob/main/DEPLOY.md" target="_blank" rel="noopener">DEPLOY.md</a>
+<span style="color:var(--ink-3)">Hardhat · Solidity ^0.8.24</span></div>
+</div>
+</footer>
+<noscript><style>.rv{opacity:1;transform:none}</style></noscript>
+<script src="../assets/site.js"></script>
+</body>
+</html>
