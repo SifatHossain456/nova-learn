@@ -132,14 +132,14 @@ function page(lesson, tests, solText, nLines, opts) {
   let quizHtml = "";
   if (quiz && !NO_QUIZ) {
     quizHtml = [
-      '<section id="quiz" style="padding-top:40px">',
+      '<section id="quiz" data-lesson="' + l.id + '" style="padding-top:40px">',
       '<div class="wrap">',
       '<div class="sec-head rv">',
       '<span class="eyebrow">Quiz</span>',
       '<h2 class="sec">Five questions, straight from the code.</h2>',
       '<p class="sec-sub">Instant feedback on every answer, with an explanation that points at the exact line in the contract above. Your best score and lesson completion are saved locally in this browser.</p>',
       "</div>",
-      '<div class="quiz rv" id="quiz" data-lesson="' + l.id + '">',
+      '<div class="quiz rv">',
       '<div class="qz-meta">',
       '<span class="chip">' + quiz.q.length + " questions</span>",
       '<span class="chip">instant feedback</span>',

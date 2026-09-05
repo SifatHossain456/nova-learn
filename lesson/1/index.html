@@ -31,7 +31,7 @@
 </div>
 <h1>Linear Bonding Curve</h1>
 <p class="sub">One contract holds the ETH, prints the tokens, and sets every price from a straight line: <code>priceAt() = BASE_PRICE + SLOPE × supply</code>. No order book, no market maker — the math *is* the market.</p>
-<div class="btn-row"><a class="btn btn-primary" href="#contract"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Read the contract</a><a class="btn btn-ghost" href="https://github.com/SifatHossain456/nova-learn/blob/main/Lesson1_BondingCurve.test.js" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> See the tests</a></div>
+<div class="btn-row"><a class="btn btn-primary" href="#contract"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Read the contract</a><a class="btn btn-ghost" href="#quiz">Take the quiz</a><a class="btn btn-ghost" href="https://github.com/SifatHossain456/nova-learn/blob/main/Lesson1_BondingCurve.test.js" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> See the tests</a></div>
 <div class="hero-meta"><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Lesson1_BondingCurve.sol · 118 lines</span><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> 7 passing tests</span><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Solidity ^0.8.24</span></div>
 </div>
 <div class="term rv vis" role="img" aria-label="Hardhat test output for the lesson contract: all 7 tests passing">
@@ -218,7 +218,87 @@ contract BondingCurve {
 </div></div>
 </div>
 </section>
-
+<section id="quiz" data-lesson="1" style="padding-top:40px">
+<div class="wrap">
+<div class="sec-head rv">
+<span class="eyebrow">Quiz</span>
+<h2 class="sec">Five questions, straight from the code.</h2>
+<p class="sec-sub">Instant feedback on every answer, with an explanation that points at the exact line in the contract above. Your best score and lesson completion are saved locally in this browser.</p>
+</div>
+<div class="quiz rv">
+<div class="qz-meta">
+<span class="chip">5 questions</span>
+<span class="chip">instant feedback</span>
+<span class="chip">saved locally</span>
+</div>
+<div id="qz-items"></div>
+<div class="qz-foot">
+<div class="qz-score" id="qz-score">Answer all 5 questions to unlock “Mark lesson complete”.</div>
+<div class="qz-actions">
+<button type="button" class="btn btn-primary" id="markComplete" disabled></button>
+<a href="#" class="qz-reset" id="resetLesson" hidden>reset progress</a>
+</div>
+</div>
+</div>
+<script type="application/json" id="quiz-data">[
+ {
+  "q": "What is the price of the first token anyone buys (when `totalSupply` is 0)?",
+  "opts": [
+   "0.0001 ETH",
+   "0.001 ETH",
+   "0.01 ETH",
+   "0.1 ETH"
+  ],
+  "a": 1,
+  "why": "`priceAt(0) = BASE_PRICE + SLOPE × 0 = 0.001 ether` (Lesson1_BondingCurve.sol, line 29 and line 47). The passing test “price at supply=0 equals BASE_PRICE” pins it down."
+ },
+ {
+  "q": "Alice buys 100 tokens while `totalSupply` is 0. What does `getBuyCost(100)` return?",
+  "opts": [
+   "0.1 ETH — just 100 × 0.001",
+   "0.011 ETH — the last token's price",
+   "About 0.595 ETH — the area under the curve from token 0 to token 99",
+   "It reverts: no price exists yet"
+  ],
+  "a": 2,
+  "why": "The cost is the sum of prices `supply … supply+99`, i.e. the quadratic `amount × BASE + SLOPE × amount × (2×supply + amount − 1) / 2` — roughly 0.595 ETH, not 100 × the first price (line 58)."
+ },
+ {
+  "q": "Alice calls `buy(10)` but sends 1 wei less than `getBuyCost(10)`. What happens?",
+  "opts": [
+   "The call succeeds and the 1 wei is waived",
+   "It reverts with \"insufficient ETH\"",
+   "She gets 9 tokens instead of 10",
+   "The excess is refunded"
+  ],
+  "a": 1,
+  "why": "`buy()` first checks `require(msg.value >= cost, \"insufficient ETH\")` (line 77); the test “reverts when insufficient ETH sent” sends exactly `cost − 1` wei to prove it."
+ },
+ {
+  "q": "After Alice buys 100 tokens, Bob buys 1 token. How does Bob's price compare to Alice's first-token price?",
+  "opts": [
+   "Lower — supply went down",
+   "Exactly the same",
+   "Higher — the curve rises with supply",
+   "Zero — the curve is exhausted"
+  ],
+  "a": 2,
+  "why": "`priceAt(supply)` grows by `SLOPE` per token sold, so the 101st token is priced above the first (lines 46–48 and 30). Test: “price is higher after buying”."
+ },
+ {
+  "q": "Which statement is true about selling tokens back to this linear bonding curve?",
+  "opts": [
+   "Sellers get back less than they paid because of a 0.3% fee",
+   "The refund exactly equals the buy cost — the curve has no spread",
+   "Only the contract creator may sell",
+   "Selling is impossible once `totalSupply` reaches 1000"
+  ],
+  "a": 1,
+  "why": "`getSellReturn()` mirrors `getBuyCost()` (lines 63–67), and the test “sell refund equals buy cost for linear curve” asserts the round trip is free. Fees belong to the Lesson 3 AMM, not here."
+ }
+]</script>
+</div>
+</section>
 <section id="run" style="padding-top:40px">
 <div class="wrap">
 <div class="sec-head rv">

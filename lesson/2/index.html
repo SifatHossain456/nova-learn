@@ -31,7 +31,7 @@
 </div>
 <h1>ERC-20 Token Factory</h1>
 <p class="sub">A single <code>TokenFactory</code> mints whole ERC-20 contracts on demand. Users pay a <code>creationFee</code>, the factory runs <code>new LaunchToken(...)</code> — one line that deploys a real, independent token — then tracks it in a public registry.</p>
-<div class="btn-row"><a class="btn btn-primary" href="#contract"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Read the contract</a><a class="btn btn-ghost" href="https://github.com/SifatHossain456/nova-learn/blob/main/Lesson2_TokenFactory.test.js" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> See the tests</a></div>
+<div class="btn-row"><a class="btn btn-primary" href="#contract"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Read the contract</a><a class="btn btn-ghost" href="#quiz">Take the quiz</a><a class="btn btn-ghost" href="https://github.com/SifatHossain456/nova-learn/blob/main/Lesson2_TokenFactory.test.js" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> See the tests</a></div>
 <div class="hero-meta"><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Lesson2_TokenFactory.sol · 211 lines</span><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> 11 passing tests</span><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Solidity ^0.8.24</span></div>
 </div>
 <div class="term rv vis" role="img" aria-label="Hardhat test output for the lesson contract: all 11 tests passing">
@@ -323,7 +323,87 @@ contract TokenFactory {
 </div></div>
 </div>
 </section>
-
+<section id="quiz" data-lesson="2" style="padding-top:40px">
+<div class="wrap">
+<div class="sec-head rv">
+<span class="eyebrow">Quiz</span>
+<h2 class="sec">Five questions, straight from the code.</h2>
+<p class="sec-sub">Instant feedback on every answer, with an explanation that points at the exact line in the contract above. Your best score and lesson completion are saved locally in this browser.</p>
+</div>
+<div class="quiz rv">
+<div class="qz-meta">
+<span class="chip">5 questions</span>
+<span class="chip">instant feedback</span>
+<span class="chip">saved locally</span>
+</div>
+<div id="qz-items"></div>
+<div class="qz-foot">
+<div class="qz-score" id="qz-score">Answer all 5 questions to unlock “Mark lesson complete”.</div>
+<div class="qz-actions">
+<button type="button" class="btn btn-primary" id="markComplete" disabled></button>
+<a href="#" class="qz-reset" id="resetLesson" hidden>reset progress</a>
+</div>
+</div>
+</div>
+<script type="application/json" id="quiz-data">[
+ {
+  "q": "Who can call `mint()` on a token that the factory deployed?",
+  "opts": [
+   "Anyone with the token's address",
+   "Only the factory — the `onlyFactory` modifier",
+   "The token's creator",
+   "The factory's owner"
+  ],
+  "a": 1,
+  "why": "`mint()` is decorated with `onlyFactory`, which requires `msg.sender == factory` (Lesson2_TokenFactory.sol, lines 43–46 and 92–96). Even the creator cannot inflate supply."
+ },
+ {
+  "q": "Alice calls `createToken(\"A\", \"AA\", \"\", \"\", { value: 0 })`. What happens?",
+  "opts": [
+   "It succeeds and deploys a token",
+   "It reverts with \"pay creation fee\"",
+   "It deploys a token but skips the registry",
+   "It refunds 0.001 ether to Alice"
+  ],
+  "a": 1,
+  "why": "`createToken()` starts with `require(msg.value >= creationFee, \"pay creation fee\")` — sending zero fails before anything is deployed (line 152). Test: “reverts if fee not paid”."
+ },
+ {
+  "q": "When the factory deploys a token, who is stored as the token's `creator`?",
+  "opts": [
+   "The factory's address",
+   "The owner of the factory",
+   "The caller of `createToken` — `msg.sender`",
+   "Nobody; it stays `address(0)`"
+  ],
+  "a": 2,
+  "why": "`new LaunchToken(..., msg.sender)` passes the caller into the constructor, which stores it as `creator` (lines 157–163 and 59)."
+ },
+ {
+  "q": "Bob is not the factory owner. Bob calls `setCreationFee(0)`. What happens?",
+  "opts": [
+   "The fee drops to 0 for everyone",
+   "The transaction reverts with \"only owner\"",
+   "Only Bob's future tokens are affected",
+   "It succeeds — fees are public data"
+  ],
+  "a": 1,
+  "why": "`setCreationFee()` is guarded by `onlyOwner`, and `msg.sender != owner`, so the call reverts (lines 133–136 and 204–206). Test: “non-owner cannot change fee”."
+ },
+ {
+  "q": "Where do creation fees accumulate, and who can take them out?",
+  "opts": [
+   "Inside each newly deployed token",
+   "In the factory's balance; only the owner via `withdraw()`",
+   "They are paid to the token creator instantly",
+   "They are burned permanently"
+  ],
+  "a": 1,
+  "why": "The fee stays in the `TokenFactory` (only the excess is refunded, lines 172–175) and `withdraw()` is `onlyOwner` (lines 208–210). Test: “factory collects creation fees and owner can withdraw”."
+ }
+]</script>
+</div>
+</section>
 <section id="run" style="padding-top:40px">
 <div class="wrap">
 <div class="sec-head rv">

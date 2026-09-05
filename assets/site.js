@@ -264,6 +264,7 @@ function initQuiz(id, data) {
         : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Mark lesson complete';
     }
     if (heroStatus) heroStatus.style.display = prog.done[id] ? "inline-flex" : "none";
+    if (resetLink) resetLink.hidden = !prog.done[id];
   }
 
   /* build question DOM */
