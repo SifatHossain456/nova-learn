@@ -17,7 +17,7 @@
 <canvas id="stars" aria-hidden="true"></canvas>
 <nav class="nav" id="nav"><div class="wrap nav-in">
 <a class="brand" href="../../index.html" aria-label="nova-learn home"><span class="brand-mark">{}</span><span><b>nova</b>-<span>learn</span></span></a>
-<ul class="nav-links" id="navLinks"><li><a href="../../index.html#lessons">Course</a></li><li><a href="../../index.html#playground">Playground</a></li><li><a href="https://github.com/SifatHossain456/nova-learn" target="_blank" rel="noopener">GitHub ↗</a></li></ul>
+<ul class="nav-links" id="navLinks"><li><a href="../../index.html#lessons">Course</a></li><li><a href="../../index.html#playground">Playground</a></li><li><a href="https://github.com/SifatHossain456/nova-learn" target="_blank" rel="noopener">GitHub ↗</a></li><li class="nav-cta"><a class="btn btn-green" style="padding:8px 15px;font-size:13px" href="https://github.com/SifatHossain456/nova-learn/blob/main/DEPLOY.md" target="_blank" rel="noopener">Ship to Arc →</a></li></ul>
 <button class="burger" id="burger" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button>
 </div></nav>
 <main>
@@ -32,7 +32,7 @@
 <h1>Constant-Product AMM</h1>
 <p class="sub">Two reserves — ETH and a token — always multiply to <code>k</code>. Send ETH in, receive tokens out, and the price moves against you; the 0.3% fee stays in the pool. Price is not a formula here: it emerges from the reserves.</p>
 <div class="btn-row"><a class="btn btn-primary" href="#contract"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Read the contract</a><a class="btn btn-ghost" href="#quiz">Take the quiz</a><a class="btn btn-ghost" href="https://github.com/SifatHossain456/nova-learn/blob/main/Lesson3_AMM.test.js" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> See the tests</a></div>
-<div class="hero-meta"><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Lesson3_AMM.sol · 166 lines</span><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> 7 passing tests</span><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Solidity ^0.8.24</span></div>
+<div class="hero-meta"><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Lesson3_AMM.sol · 166 lines</span><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> 7 passing tests</span><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Solidity ^0.8.24</span><span class="m"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg> Arc testnet-ready</span></div>
 </div>
 <div class="term rv vis" role="img" aria-label="Hardhat test output for the lesson contract: all 7 tests passing">
 <div class="term-bar">
@@ -368,7 +368,27 @@ contract AMM {
 </div>
 </div>
 </section>
-
+<section id="deploy" style="padding-top:40px">
+<div class="wrap">
+<div class="arc rv">
+<span class="eyebrow">Deploy on Arc testnet</span>
+<h2>Deploy your AMM to Arc testnet</h2>
+<p>Deploy your <code>AMM</code> — the script first deploys a fresh ERC-20 pair token, then the pool contract pointed at it. On Arc testnet the gas token is native USDC and transactions finalise instantly. See <a href="https://github.com/SifatHossain456/nova-learn/blob/main/DEPLOY.md" target="_blank" rel="noopener" style="color:#7dd3fc">DEPLOY.md</a> for the step-by-step guide.</p>
+<div class="chip-row" style="display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px"><span class="chip">Get testnet USDC from the Circle faucet</span><span class="chip">Copy `PRIVATE_KEY` into `.env`</span><span class="chip">Run the deploy script — it prints both the token and the pool</span><span class="chip">Open the printed addresses on ArcScan</span></div>
+<div class="run">
+<div class="run-head"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg> bash — arc testnet · chainId 5042002</div>
+<div class="run-body">
+<span class="pr">$</span> <span class="cm">npx hardhat run scripts/deploy-lesson3.js --network arcTestnet</span>
+<span class="note">requires PRIVATE_KEY in .env + a funded testnet wallet (USDC faucet). Arc enforces a 20 gwei maxFeePerGas floor.</span>
+</div>
+</div>
+<div class="btn-row">
+<a class="btn btn-green" href="https://github.com/SifatHossain456/nova-learn/blob/main/DEPLOY.md" target="_blank" rel="noopener">Ship it to Arc → <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+<a class="btn btn-ghost mono" style="font-size:12.5px" href="https://github.com/SifatHossain456/nova-learn/blob/main/scripts/deploy-lesson3.js" target="_blank" rel="noopener">scripts/deploy-lesson3.js</a>
+</div>
+</div>
+</div>
+</section>
 <section style="padding:40px 0 8px"><nav class="wrap pn" aria-label="Lesson navigation"><a class="" href="../2/index.html"><span class="lbl">Lesson 02 — prev</span><span class="ttl"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg> ERC-20 Token Factory</span></a><a class="next" href="../../index.html#lessons"><span class="lbl">Next — Course overview</span><span class="ttl"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg> All lessons — back to the course</span></a></nav></section>
 </main>
 <footer>
